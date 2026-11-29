@@ -141,6 +141,7 @@ details summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
 .ver b{display:block;font:600 17px/1.25 Newsreader,Georgia,serif;margin-top:2px}
 body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 button:disabled{opacity:.5}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -172,6 +173,9 @@ button:disabled{opacity:.5}
       <select id="limite"><option>15</option><option>25</option><option>40</option></select>
       <label for="fondo">Fondo</label>
       <select id="fondo"><option value="light">Blanco</option><option value="dark">Oscuro</option><option value="auto">Como el sistema</option></select></div>
+    <div class="opt"><label for="rigor">Rigor mínimo</label>
+      <select id="rigor"><option value="0">Cualquiera</option><option value="2">Mixto o más</option><option value="3">Mayormente fiable o más</option><option value="4">Alto o más</option><option value="5">Muy alto</option></select>
+      <label class="chk"><input type="checkbox" id="sinval"> Incluir medios sin valoración</label></div>
     <div id="grupos"></div>
     <form id="nuevo" class="grp">
       <h3>Añadir un medio</h3>
@@ -217,6 +221,7 @@ if(!LS.get('lp-v2',false)){['bbc','guardian','nyt','lemonde','corriere','reuters
 if(!LS.get('lp-v3',false)){activos.add('eldiariobal');LS.set('lp-medios',[...activos]);LS.set('lp-v3',true)}
 let leidos=new Set(LS.get('lp-leidos',[]));
 let lect=LS.get('lp-lect',{});
+let rigor=+LS.get('lp-rigor',0),sinVal=LS.get('lp-sinval',true);
 let orden=LS.get('lp-orden','mix'),limite=LS.get('lp-limite',25),fondo=LS.get('lp-fondo','light');
 let estado=LS.get('lp-estado',{}); // id -> {ok, n, err}
 let noticias=[],edicion=LS.get('lp-edicion',0);
@@ -372,7 +377,10 @@ function valoracion(m){
    <div class="track"><span class="dot${m.bn!=null?'':' aprox'}" style="left:${50+pos*5}%"></span></div><div class="ends"><span>Izq.</span><span>Der.</span></div>
    <div class="rl"><span>Rigor factual</span><b>${fl}</b></div><div class="seg">${[1,2,3,4,5].map(i=>`<i class="${i<=fn?'on':''}"></i>`).join('')}</div>
    ${m.nota&&m.b?`<span class="flag">${esc(m.nota)}</span>`:''}</div>`}
-const versiones=n=>noticias.filter(x=>x.h===n.h&&activos.has(x.src));
+// un medio se ve si está activo y pasa el filtro de rigor
+function pasaRigor(m){if(!rigor)return true;if(!m.f)return sinVal;return FACT[m.f][1]>=rigor}
+const visible=k=>activos.has(k)&&M[k]&&pasaRigor(M[k]);
+const versiones=n=>noticias.filter(x=>x.h===n.h&&visible(x.src));
 const lado=m=>!m.b?null:(m.b==='L'||m.b==='LC')?'izq':(m.b==='C'?'cen':'der');
 const LADO={izq:'izquierda',cen:'centro',der:'derecha'};
 function contraste(vs){const meds=[...new Set(vs.map(v=>v.src))].map(k=>M[k]);return {n:meds.length,meds,lados:new Set(meds.map(lado).filter(Boolean)),sin:meds.filter(m=>!m.b).length}}
@@ -382,7 +390,7 @@ function contraste(vs){const meds=[...new Set(vs.map(v=>v.src))].map(k=>M[k]);re
 function relevancia(n){const c=new Set(versiones(n).map(v=>v.src)).size;const h=(Date.now()-(n.t0||Date.now()))/3600e3;
   let r=c/(1+h/6);if(n.sec==='deportes')r*=0.4;if(n.sec==='opinion')r*=0.3;return r}
 function lista(){
-  let l=noticias.filter(n=>activos.has(n.src)&&(sec==='todo'||n.sec===sec));
+  let l=noticias.filter(n=>visible(n.src)&&(sec==='todo'||n.sec===sec));
   if(q){const k=q.toLowerCase();l=l.filter(n=>(n.t+' '+n.p+' '+M[n.src].n).toLowerCase().includes(k))}
   l.sort((a,b)=>(b.t0||0)-(a.t0||0));
   // una pieza por historia: la versión más reciente, mejor si tiene foto
@@ -405,7 +413,7 @@ function pintar(){
   $('#fecha').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
   $('#secs').innerHTML=SECS.map(s=>`<button data-sec="${s[0]}" aria-pressed="${s[0]===sec}">${s[1]}</button>`).join('');
   if(!cargando)$('#edicion').textContent=edicion?`Edición de las ${new Date(edicion).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} · ${activos.size} medios`:'';
-  $('#dcuenta').textContent=`${activos.size} medios activos`;
+  {const vis=[...activos].filter(visible).length;$('#dcuenta').textContent=vis<activos.size?`${vis} de ${activos.size} medios visibles con tu filtro`:`${activos.size} medios activos`}
   const m=$('#main');
   if(!activos.size){m.innerHTML=`<div class="empty"><h2>No hay medios elegidos</h2><p class="note">Activa al menos uno para montar tu portada.</p><p><button class="btn primary" id="abrir2">Elegir medios</button></p></div>`;return}
   if(!noticias.length){if(!cargando)m.innerHTML=`<div class="empty"><h2>Sin noticias</h2><p class="note">No se ha podido leer ningún medio. Comprueba la conexión y pulsa Actualizar.</p></div>`;return}
@@ -418,7 +426,7 @@ function pintar(){
   <section class="end"><div><h4>Ya estás al día</h4><p>${l.length} noticias de ${new Set(l.map(n=>n.src)).size} medios. No hay más portada: hasta la próxima edición.</p><button class="btn" id="arriba">Volver arriba</button></div>
   <div><h4>Tus medios más leídos</h4>${masLeidos()}</div></section>`;
 }
-function estadoMedio(m){const e=estado[m.id];if(!e)return '';return e.ok?`<span class="st ok">${e.n} noticias${e.inter?` (${e.inter} de Internacional)`:''}${e.via==='google'?' · vía Google Noticias':''}</span>`:`<span class="st err">No carga: ${esc(e.err)}</span>`}
+function estadoMedio(m){if(activos.has(m.id)&&!pasaRigor(m))return `<span class="st">Oculto por tu filtro de rigor</span>`;const e=estado[m.id];if(!e)return '';return e.ok?`<span class="st ok">${e.n} noticias${e.inter?` (${e.inter} de Internacional)`:''}${e.via==='google'?' · vía Google Noticias':''}</span>`:`<span class="st err">No carga: ${esc(e.err)}</span>`}
 function grupos(){
   $('#grupos').innerHTML=GRUPOS.map(g=>{const on=g.medios.every(x=>activos.has(x[0]));
     return `<div class="grp"><header><h3>${esc(g.nombre)}</h3><button data-grp="${g.id}">${on?'Quitar todos':'Activar todos'}</button></header>${g.medios.map(x=>{const m=M[x[0]];
@@ -481,6 +489,9 @@ $('#q').addEventListener('input',e=>{q=e.target.value.trim();pintar()});
 $('#orden').value=orden;$('#limite').value=String(limite);$('#fondo').value=fondo;
 $('#orden').addEventListener('change',e=>{orden=e.target.value;LS.set('lp-orden',orden);pintar()});
 $('#limite').addEventListener('change',e=>{limite=+e.target.value;LS.set('lp-limite',limite);pintar()});
+$('#rigor').value=String(rigor);$('#sinval').checked=sinVal;
+$('#rigor').addEventListener('change',e=>{rigor=+e.target.value;LS.set('lp-rigor',rigor);pintar();grupos()});
+$('#sinval').addEventListener('change',e=>{sinVal=e.target.checked;LS.set('lp-sinval',sinVal);pintar();grupos()});
 $('#fondo').addEventListener('change',e=>{fondo=e.target.value;LS.set('lp-fondo',fondo);aplicarFondo()});
 
 // botón atrás de Android
