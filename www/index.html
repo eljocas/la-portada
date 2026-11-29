@@ -181,6 +181,11 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 .cmp p{font-size:14px;color:var(--ink);margin:4px 0 8px}.cmp .vers{margin-top:6px}.cmp .ver b{font-size:16px}
 .trad{position:relative;z-index:2;display:inline-block;font-size:13px;color:var(--soft);margin-top:4px}
 .cmpv{margin:6px 0 10px;max-width:320px}.cmpt{display:block;font-size:13px;margin-bottom:4px}
+.fbtn{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:34px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:500}
+.fbtn::after{content:"›";font-size:16px;color:var(--soft)}
+.ficha{width:min(560px,100vw)}.ficha h2{font-size:24px;line-height:1.15;margin:4px 0 6px}.fil{color:inherit;text-decoration:none}.fil span{color:var(--acc)}
+.ficha h4{font:700 18px/1.2 Newsreader,Georgia,serif;margin:18px 0 6px}.ficha .rate{max-width:340px}
+@media(max-width:600px){.ficha{margin:auto auto 0;max-height:85vh}}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
@@ -233,6 +238,11 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
   <div class="df"><span id="dcuenta" class="note"></span><button class="btn primary" data-close>Ver portada</button></div>
 </dialog>
 
+<dialog id="ficha" class="ficha" aria-labelledby="fit">
+  <div class="dh"><span class="src" id="fisrc"></span><button class="btn" data-close>Cerrar</button></div>
+  <div class="db" id="fibody"></div>
+</dialog>
+
 <dialog id="ayuda" aria-labelledby="ayt">
   <div class="dh"><h2 id="ayt">Cómo se valora</h2><button class="btn" data-close>Cerrar</button></div>
   <div class="db guia">
@@ -266,7 +276,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
     <p>Junto al nombre del medio verás una barrita con un punto (su posición de izquierda a derecha según MBFC) y cinco rayitas (su rigor: cuantas más rellenas, más riguroso). Si el medio no tiene valoración de MBFC pero sí dato del Digital News Report, aparece su porcentaje de confianza del público. Mantén el dedo o el ratón encima para ver el texto.</p>
 
     <h3>"Cómo lo cuentan N medios"</h3>
-    <p>La app compara los titulares y entradillas de las últimas 36 horas. Si dos noticias de medios distintos comparten bastantes palabras clave, las trata como la misma historia. El desplegable <b>Cómo lo cuentan</b> de cada pieza te dice qué medios la cuentan y de qué lado son, y te enseña sus titulares para comparar enfoques.</p>
+    <p>La app compara los titulares y entradillas de las últimas 36 horas. Si dos noticias de medios distintos comparten bastantes palabras clave, las trata como la misma historia. El botón <b>Cómo lo cuentan</b> de cada pieza abre una ficha que te dice qué medios la cuentan y de qué lado son, y te enseña sus titulares para comparar enfoques.</p>
     <p>Que muchos medios cuenten algo no lo hace cierto: a menudo todos repiten el mismo teletipo de una agencia. Sirve para ver la importancia de una historia y cómo la enfoca cada uno.</p>
 
     <h3>Opinión y agencias</h3>
@@ -587,8 +597,16 @@ function ficha(m){
   return '';
 }
 const traducir=n=>idioma(M[n.src])==='es'?'':`<a class="trad" href="https://translate.google.com/translate?sl=auto&tl=es&u=${encodeURIComponent(n.link)}" target="_blank" rel="noopener" data-leer="${n.id}">Leer traducida del ${NOMBRE_IDIOMA[idioma(M[n.src])]}</a>`;
-const desplegable=n=>{const c=contraste(versiones(n)),m=M[n.src];
-  return `<details class="cmp"><summary>${c.n>1?`Cómo lo cuentan ${c.n} medios${c.indep<c.n?` · ${c.indep} ${c.indep===1?'fuente':'fuentes'}`:''}`:`Ficha de ${esc(m.n)}`}</summary><div class="cmpv"><b class="cmpt">${esc(m.n)}</b>${valoracion(m)}</div>${textoContraste(n)}<button class="lnk" data-ayuda>Cómo se calcula esto</button></details>${traducir(n)}`};
+const desplegable=n=>{const c=contraste(versiones(n));
+  return `<button class="fbtn" data-ficha="${n.id}">${c.n>1?`Cómo lo cuentan ${c.n} medios${c.indep<c.n?` · ${c.indep} ${c.indep===1?'fuente':'fuentes'}`:''}`:'Ficha y contraste'}</button>${traducir(n)}`};
+function abrirFicha(id){const n=noticias[id];if(!n)return;const m=M[n.src],c=contraste(versiones(n));
+  $('#fisrc').textContent=m.n;
+  $('#fibody').innerHTML=`<h2 id="fit"><a class="fil" href="${esc(n.link)}" target="_blank" rel="noopener" data-leer="${n.id}">${esc(n.t)} <span aria-hidden="true">↗</span></a></h2>
+   <div class="meta">${n.sec==='opinion'?'<span class="op">Opinión</span>':`<span>${esc(secNom(n.sec))}</span>`}${n.ag?`<span class="agt">Con ${esc(n.ag)}</span>`:''}<time>${hace(n)}</time></div>
+   <h4>${esc(m.n)}</h4>${valoracion(m)}
+   <h4>${c.n>1?`Cómo lo cuentan ${c.n} medios`:'Contraste'}</h4>${textoContraste(n,true)}
+   <p class="note"><button class="lnk" data-ayuda>Cómo se calcula esto</button></p>`;
+  abrir($('#ficha'));$('#ficha').scrollTop=0}
 const enlace=n=>`<a class="tit" href="${esc(n.link)}" target="_blank" rel="noopener" data-leer="${n.id}">${esc(n.t)}</a>`;
 const art=(n,h,p,img)=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}${n.sec==='opinion'?' opi':''}">${img?imagen(n):''}${meta(n)}<${h}>${enlace(n)}</${h}>${p&&n.p?`<p>${esc(n.p)}</p>`:''}${desplegable(n)}</article>`;
 // noticias que solo publica un medio, no de agencia ni opinión ni deportes, de las últimas 24 h
@@ -650,8 +668,9 @@ document.addEventListener('click',e=>{
     setTimeout(pintar,300);return}
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='abrir'||t.id==='abrir2'){grupos();abrir($('#dlg'))}
-  else if(t.id==='abrirAyuda'||t.id==='abrirAyuda2'||t.dataset.ayuda!==undefined){abrir($('#ayuda'));$('#ayuda').scrollTop=0}
+  else if(t.id==='abrirAyuda'||t.id==='abrirAyuda2'||t.dataset.ayuda!==undefined){if($('#ficha').open)cerrar($('#ficha'));abrir($('#ayuda'));$('#ayuda').scrollTop=0}
   else if(t.dataset.close!==undefined)cerrar(t.closest('dialog'));
+  else if(t.dataset.ficha!==undefined)abrirFicha(+t.dataset.ficha);
   else if(t.id==='arriba')window.scrollTo({top:0,behavior:'smooth'});
   else if(t.id==='act')actualizar();
   else if(t.dataset.web)abrirWeb(t.dataset.web);
