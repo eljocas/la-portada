@@ -169,6 +169,10 @@ article:hover .tit{text-decoration:underline;text-decoration-thickness:1px;text-
 .url a{color:var(--soft);word-break:break-all}
 .ver{display:block;text-decoration:none;color:inherit;padding:10px 0}
 dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
+.leer{display:block;margin:14px 0 12px;padding:14px 18px;background:var(--red);color:#fff;border-radius:10px;text-decoration:none;font-weight:600;font-size:18px;line-height:1.25}
+.leer small{display:block;font-weight:400;font-size:12px;opacity:.85;margin-top:3px;word-break:break-all}
+.leer:hover,.leer:focus-visible{filter:brightness(1.08)}
+#rdtrad{margin:0 0 12px}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
@@ -289,11 +293,14 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 
 <dialog id="rd" class="reader" aria-labelledby="rdt">
   <div class="dh"><span class="src" id="rdsrc"></span><button class="btn" data-close>Cerrar</button></div>
-  <div class="db"><div class="img" id="rdimg"></div><h2 id="rdt"></h2><div class="meta" id="rdmeta"></div><p id="rdp"></p>
+  <div class="db">
+  <h2 id="rdt"></h2><div class="meta" id="rdmeta"></div>
+  <a class="leer" id="rdlink" target="_blank" rel="noopener" href="#"><span id="rdlinkt">Leer la noticia</span><small id="rdurl"></small></a>
+  <button class="btn" id="rdtrad" hidden>Leer traducida al español</button>
+  <div class="img" id="rdimg"></div><p id="rdp"></p>
+  <p class="note">Esto es solo la entradilla que el propio medio publica en su RSS. La noticia completa se lee en su web, con su publicidad o su suscripción.</p>
   <div id="rdrate"></div><div id="rdcont" class="cont"></div><p class="note"><button class="lnk" data-ayuda>Cómo se calcula esto</button></p>
-  <p class="note url"><a id="rdurl" target="_blank" rel="noopener" href="#"></a></p>
-  <p class="note">Aquí solo ves la entradilla que el propio medio publica en su RSS. La noticia se lee en su web, con su publicidad o su suscripción.</p>
-  <div class="acts"><a class="btn primary" id="rdlink" target="_blank" rel="noopener" href="#">Leer en el medio</a><button class="btn" id="rdtrad" hidden>Leer traducida al español</button><button class="btn" data-close>Volver</button></div></div>
+  </div>
 </dialog>
 
 <script src="medios.js"></script>
@@ -611,7 +618,7 @@ function marcarLeida(n){if(!n)return;leidos.add(n.link);LS.set('lp-leidos',[...l
 function leer(id){const n=noticias[id];if(!n)return;const m=M[n.src];actual=n;
   $('#rdsrc').textContent=m.n;$('#rdt').textContent=n.t;$('#rdp').textContent=n.p;$('#rdimg').innerHTML=n.img?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer">`:'';$('#rdimg').hidden=!n.img;
   $('#rdmeta').innerHTML=`${n.sec==='opinion'?'<span class="op">Opinión</span>':`<span>${esc(secNom(n.sec))}</span>`}${n.ag?`<span class="agt">${M[n.src].n===n.ag||['efe','europapress','epbal','reuters'].includes(n.src)?'Agencia':'Con '+esc(n.ag)}</span>`:''}<time>${hace(n)}</time>`;$('#rdrate').innerHTML=valoracion(m);
-  $('#rdlink').textContent='Leer en '+m.n;$('#rdlink').href=n.link;$('#rdlink').dataset.leer=n.id;$('#rdurl').href=n.link;$('#rdurl').textContent=n.link.replace(/^https?:\/\/(www\.)?/,'').slice(0,90);$('#rdurl').dataset.leer=n.id;$('#rdtrad').hidden=idioma(m)==='es';$('#rdtrad').textContent=`Leer traducida del ${NOMBRE_IDIOMA[idioma(m)]}`;
+  $('#rdlinkt').textContent='Leer la noticia en '+m.n+' ↗';$('#rdlink').href=n.link;$('#rdlink').dataset.leer=n.id;$('#rdurl').textContent=n.link.replace(/^https?:\/\/(www\.)?/,'').slice(0,80);$('#rdtrad').hidden=idioma(m)==='es';$('#rdtrad').textContent=`Leer traducida del ${NOMBRE_IDIOMA[idioma(m)]}`;
   const vs=versiones(n),c=contraste(vs),L=[...c.lados].map(x=>LADO[x]);
   const agTxt=Object.entries(c.ags).map(([a,set])=>set.size>1||!(['efe','europapress','epbal','reuters'].some(k=>set.has(k)))?`${set.size} ${set.size===1?'parte':'parten'} de la nota de ${a}`:'').filter(Boolean).join('; ');
   const resumen=c.n<2?(n.ag?`Solo la publica este medio de los que sigues, a partir de una nota de ${n.ag}.`:'Solo la cuenta este medio de los que sigues: puede ser información propia o una exclusiva. Fíjate en qué fuentes cita.')
