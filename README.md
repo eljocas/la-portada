@@ -1,26 +1,21 @@
 # La Portada
 
-Una primera página de periódico que une los medios que tú eliges, leyendo sus RSS oficiales.
+**Abrir:** https://eljocas.github.io/la-portada/
 
+Una primera página de periódico que une los medios que tú eliges, leyendo sus RSS oficiales. Funciona en cualquier navegador (iPad, iPhone, Android, Windows, Mac) y se puede instalar como app:
+
+- **iPad / iPhone:** Safari → Compartir → Añadir a pantalla de inicio.
+- **Android:** Chrome → menú ⋮ → Instalar app.
+- **Windows / Mac:** Chrome o Edge → icono de instalar en la barra de direcciones.
+
+## Cómo funciona
+
+- GitHub descarga los RSS de todos los medios cada 30 minutos (`scripts/descargar.cjs`) y publica la web en GitHub Pages (`.github/workflows/web.yml`).
 - La noticia siempre se abre en la web del medio.
-- Barras de sesgo y rigor según Media Bias/Fact Check (cuando existen).
-- Agrupa la misma historia contada por varios medios para contrastarla.
-
-## Instalar en el móvil
-
-1. Entra en **Releases → La Portada (última versión)**.
-2. Descarga **la-portada.apk** y ábrela. Android pedirá permitir instalar apps de esta fuente.
-
-## Windows
-
-Descarga **la-portada.exe** de la misma release y ábrelo; no necesita instalación. La primera vez Windows puede avisar porque no está firmado: *Más información → Ejecutar de todas formas*.
-
-Cada cambio en `main` compila una APK y un .exe nuevos automáticamente (pestaña **Actions**).
+- Valoraciones de sesgo y rigor (Media Bias/Fact Check) y confianza del público (Digital News Report España 2026) cuando existen; la guía "Cómo se valora" de la app lo explica todo.
 
 ## Estructura
 
-- `www/index.html`: toda la app (HTML, CSS y JS).
-- `capacitor.config.json`: configuración de Capacitor (lectura de RSS nativa, sin CORS).
-- `.github/workflows/apk.yml`: compilación en GitHub Actions.
-- `desktop/`: versión de Windows con Electron.
-- `ci/debug.keystore`: firma fija de desarrollo para poder actualizar sin desinstalar.
+- `www/index.html`: la app (HTML, CSS y JS).
+- `www/medios.js`: lista de medios, RSS y valoraciones.
+- `scripts/descargar.cjs`: descarga de RSS e imágenes.
