@@ -173,6 +173,16 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 .leer small{display:block;font-weight:400;font-size:12px;opacity:.85;margin-top:3px;word-break:break-all}
 .leer:hover,.leer:focus-visible{filter:brightness(1.08)}
 #rdtrad{margin:0 0 12px}
+.mini{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.mbar{position:relative;width:34px;height:4px;border-radius:2px;background:var(--rule)}
+.mbar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--soft)}
+.mbar i{position:absolute;top:50%;width:8px;height:8px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
+.mseg{display:inline-flex;gap:1px}.mseg b{width:4px;height:8px;background:var(--rule);border-radius:1px}.mseg b.on{background:var(--ink)}
+.mini.conf{font-size:11px;color:var(--soft);border:1px solid var(--rule);border-radius:3px;padding:0 4px}
+.cmp{position:relative;z-index:2;margin-top:6px;font-size:14px}
+.cmp summary{cursor:pointer;color:var(--soft);font-size:13px;min-height:32px;display:flex;align-items:center;gap:6px;list-style:none}
+.cmp summary::-webkit-details-marker{display:none}.cmp summary::before{content:"▸";font-size:11px}.cmp[open] summary::before{content:"▾"}
+.cmp p{font-size:14px;color:var(--ink);margin:4px 0 8px}.cmp .vers{margin-top:6px}.cmp .ver b{font-size:16px}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
@@ -254,8 +264,11 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
     <p>Ninguna de esas fuentes ha valorado el medio. Pasa con los de Baleares, los temáticos y algunos nacionales. No significa que sea poco fiable: solo que no hay un dato publicado. La app no se inventa notas.</p>
 
 
-    <h3>"En N medios" y el contraste</h3>
-    <p>La app compara los titulares y entradillas de las últimas 36 horas. Si dos noticias de medios distintos comparten bastantes palabras clave, las trata como la misma historia. Al abrir una noticia, el apartado <b>Contraste</b> te dice qué medios la cuentan y de qué lado son, y te enseña sus titulares para comparar enfoques.</p>
+    <h3>La mini ficha de cada noticia</h3>
+    <p>Junto al nombre del medio verás una barrita con un punto (su posición de izquierda a derecha según MBFC) y cinco rayitas (su rigor: cuantas más rellenas, más riguroso). Si el medio no tiene valoración de MBFC pero sí dato del Digital News Report, aparece su porcentaje de confianza del público. Mantén el dedo o el ratón encima para ver el texto.</p>
+
+    <h3>"Cómo lo cuentan N medios"</h3>
+    <p>La app compara los titulares y entradillas de las últimas 36 horas. Si dos noticias de medios distintos comparten bastantes palabras clave, las trata como la misma historia. El desplegable <b>Cómo lo cuentan</b> de cada pieza te dice qué medios la cuentan y de qué lado son, y te enseña sus titulares para comparar enfoques.</p>
     <p>Que muchos medios cuenten algo no lo hace cierto: a menudo todos repiten el mismo teletipo de una agencia. Sirve para ver la importancia de una historia y cómo la enfoca cada uno.</p>
 
     <h3>Opinión y agencias</h3>
@@ -561,10 +574,30 @@ function lista(){
   const f=Object.keys(cola);const out=[];while(out.length<resto.length)f.forEach(k=>{if(cola[k].length)out.push(cola[k].shift())});
   return cab.concat(out).slice(0,+limite);
 }
-const meta=n=>{const c=contraste(versiones(n));return `<div class="meta">${n.sec==='opinion'?'<span class="op">Opinión</span>':''}<span class="src">${esc(M[n.src].n)}</span>${n.sec==='opinion'?'':`<span>${esc(secNom(n.sec))}</span>`}${n.ag&&n.ag!==M[n.src].n&&!['efe','europapress','epbal','reuters'].includes(n.src)?`<span class="agt">Con ${esc(n.ag)}</span>`:''}<time>${hace(n)}</time>${c.n>1?`<span class="cov">En ${c.n} medios${c.indep<c.n?` · ${c.indep} ${c.indep===1?'fuente':'fuentes'}`:''}</span>`:''}${idioma(M[n.src])!=='es'?`<span class="lg">${idioma(M[n.src]).toUpperCase()}</span>`:''}</div>`};
+const meta=n=>{const c=contraste(versiones(n));return `<div class="meta">${n.sec==='opinion'?'<span class="op">Opinión</span>':''}<span class="src">${esc(M[n.src].n)}</span>${ficha(M[n.src])}${n.sec==='opinion'?'':`<span>${esc(secNom(n.sec))}</span>`}${n.ag&&n.ag!==M[n.src].n&&!['efe','europapress','epbal','reuters'].includes(n.src)?`<span class="agt">Con ${esc(n.ag)}</span>`:''}<time>${hace(n)}</time>${idioma(M[n.src])!=='es'?`<span class="lg">${idioma(M[n.src]).toUpperCase()}</span>`:''}</div>`};
+// contraste: frase, espectro de medios y enlaces a las otras versiones
+function textoContraste(n,completo){
+  const vs=versiones(n),c=contraste(vs),L=[...c.lados].map(x=>LADO[x]);
+  const agTxt=Object.entries(c.ags).map(([a,set])=>set.size>1||!(['efe','europapress','epbal','reuters'].some(k=>set.has(k)))?`${set.size} ${set.size===1?'parte':'parten'} de la nota de ${a}`:'').filter(Boolean).join('; ');
+  const resumen=c.n<2?(n.ag?`Solo la publica este medio de los que sigues, a partir de una nota de ${n.ag}.`:'Solo la cuenta este medio de los que sigues: puede ser información propia o una exclusiva. Fíjate en qué fuentes cita.')
+    :L.length>=2?`La cuentan ${c.n} medios de ${L.join(', ').replace(/, ([^,]*)$/,' y $1')}.`
+    :L.length===1?`La cuentan ${c.n} medios, pero todos los valorados son del mismo lado (${L[0]}).`:`La cuentan ${c.n} medios sin valoración de sesgo.`;
+  return `<p>${resumen}${c.sin&&L.length?` ${c.sin} sin valoración.`:''}${agTxt?` Ojo: ${agTxt}, así que son ${c.indep} ${c.indep===1?'fuente independiente':'fuentes independientes'}, no ${c.n}.`:''}</p>
+   ${c.n>1?`<div class="track wide">${c.meds.filter(x=>x.b).map(x=>`<span class="dot${x.bn!=null?'':' aprox'}" style="left:${50+(x.bn!=null?x.bn:BIAS[x.b][1])*5}%" title="${esc(x.n)}"></span>`).join('')}</div><div class="ends"><span>Izq.</span><span>Der.</span></div>
+   <ul class="vers">${vs.filter(v=>v.id!==n.id).map(v=>`<li><a class="ver" href="${esc(v.link)}" target="_blank" rel="noopener" data-leer="${v.id}"><span class="src">${esc(M[v.src].n)}</span> ${ficha(M[v.src])} <time>${hace(v)}</time><b>${esc(v.t)}</b></a></li>`).join('')}</ul>`:''}`;
+}
+// mini ficha del medio: posición de sesgo y rigor (MBFC) o confianza del público
+function ficha(m){
+  if(m.b){const pos=m.bn!=null?m.bn:BIAS[m.b][1],[fl,fn]=FACT[m.f];
+    return `<span class="mini" title="${BIAS[m.b][0]} · rigor ${fl.toLowerCase()} (MBFC)" aria-label="${BIAS[m.b][0]}, rigor ${fl.toLowerCase()}"><span class="mbar"><i style="left:${50+pos*5}%"></i></span><span class="mseg">${[1,2,3,4,5].map(i=>`<b class="${i<=fn?'on':''}"></b>`).join('')}</span></span>`}
+  if(CONF[m.id]!=null)return `<span class="mini conf" title="Confianza del público (DNR 2026)">${CONF[m.id]}% conf.</span>`;
+  return '';
+}
+const desplegable=n=>{const c=contraste(versiones(n));if(c.n<2)return '';
+  return `<details class="cmp"><summary>Cómo lo cuentan ${c.n} medios${c.indep<c.n?` · ${c.indep} ${c.indep===1?'fuente':'fuentes'}`:''}</summary>${textoContraste(n)}</details>`};
 const enlace=n=>`<a class="tit" href="${esc(n.link)}" target="_blank" rel="noopener" data-leer="${n.id}">${esc(n.t)}</a>`;
 const botonDetalles=n=>{const c=contraste(versiones(n));return `<button class="det" data-detalle="${n.id}">${c.n>1?`Contraste · ${c.n} medios`:'Detalles y contraste'}</button>`};
-const art=(n,h,p,img)=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}${n.sec==='opinion'?' opi':''}">${img?imagen(n):''}${meta(n)}<${h}>${enlace(n)}</${h}>${p&&n.p?`<p>${esc(n.p)}</p>`:''}${botonDetalles(n)}</article>`;
+const art=(n,h,p,img)=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}${n.sec==='opinion'?' opi':''}">${img?imagen(n):''}${meta(n)}<${h}>${enlace(n)}</${h}>${p&&n.p?`<p>${esc(n.p)}</p>`:''}${desplegable(n)}</article>`;
 // noticias que solo publica un medio, no de agencia ni opinión ni deportes, de las últimas 24 h
 function exclusivas(ya){const usados=new Set(ya.map(n=>n.h));const lim=Date.now()-24*3600e3;
   const c=noticias.filter(n=>visible(n.src)&&!usados.has(n.h)&&!n.ag&&!['opinion','deportes'].includes(n.sec)&&M[n.src].grp!=='tem'&&(!n.t0||n.t0>lim)&&new Set(versiones(n).map(v=>v.src)).size===1);
@@ -595,7 +628,7 @@ function pintar(){
   const excl=sec==='todo'&&!q?exclusivas(l.slice(0,9)):[];
   m.innerHTML=`<section class="front"><div class="lead">${art(a,'h2',true,true)}</div><div class="side">${side.map((n,i)=>art(n,'h3',true,i===0)).join('')}</div></section>
   ${grid.length?`<section class="grid">${grid.map(n=>art(n,'h3',true,true)).join('')}</section>`:''}
-  ${excl.length?`<section class="excl"><h4>Solo en…</h4><p class="note">Información propia que, de momento, solo publica un medio de los que sigues.</p><div class="exg">${excl.map(n=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}"><div class="meta"><span class="src">Solo en ${esc(M[n.src].n)}</span><time>${hace(n)}</time></div><h3>${enlace(n)}</h3>${botonDetalles(n)}</article>`).join('')}</div></section>`:''}
+  ${excl.length?`<section class="excl"><h4>Solo en…</h4><p class="note">Información propia que, de momento, solo publica un medio de los que sigues.</p><div class="exg">${excl.map(n=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}"><div class="meta"><span class="src">Solo en ${esc(M[n.src].n)}</span><time>${hace(n)}</time></div><h3>${enlace(n)}</h3></article>`).join('')}</div></section>`:''}
   ${mas.length?`<section class="more"><h4>Más noticias</h4><ol>${mas.map(n=>`<li>${art(n,'h3',false,false)}</li>`).join('')}</ol></section>`:''}
   <section class="end"><div><h4>Ya estás al día</h4><p>${l.length} noticias de ${new Set(l.map(n=>n.src)).size} medios. No hay más portada: hasta la próxima edición.</p><button class="btn" id="arriba">Volver arriba</button></div>
   <div><h4>Tu dieta informativa</h4>${dieta()}<h4 class="h4b">Tus medios más leídos</h4>${masLeidos()}</div></section>`;
@@ -619,14 +652,7 @@ function leer(id){const n=noticias[id];if(!n)return;const m=M[n.src];actual=n;
   $('#rdsrc').textContent=m.n;$('#rdt').textContent=n.t;$('#rdp').textContent=n.p;$('#rdimg').innerHTML=n.img?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer">`:'';$('#rdimg').hidden=!n.img;
   $('#rdmeta').innerHTML=`${n.sec==='opinion'?'<span class="op">Opinión</span>':`<span>${esc(secNom(n.sec))}</span>`}${n.ag?`<span class="agt">${M[n.src].n===n.ag||['efe','europapress','epbal','reuters'].includes(n.src)?'Agencia':'Con '+esc(n.ag)}</span>`:''}<time>${hace(n)}</time>`;$('#rdrate').innerHTML=valoracion(m);
   $('#rdlinkt').textContent='Leer la noticia en '+m.n+' ↗';$('#rdlink').href=n.link;$('#rdlink').dataset.leer=n.id;$('#rdurl').textContent=n.link.replace(/^https?:\/\/(www\.)?/,'').slice(0,80);$('#rdtrad').hidden=idioma(m)==='es';$('#rdtrad').textContent=`Leer traducida del ${NOMBRE_IDIOMA[idioma(m)]}`;
-  const vs=versiones(n),c=contraste(vs),L=[...c.lados].map(x=>LADO[x]);
-  const agTxt=Object.entries(c.ags).map(([a,set])=>set.size>1||!(['efe','europapress','epbal','reuters'].some(k=>set.has(k)))?`${set.size} ${set.size===1?'parte':'parten'} de la nota de ${a}`:'').filter(Boolean).join('; ');
-  const resumen=c.n<2?(n.ag?`Solo la publica este medio de los que sigues, a partir de una nota de ${n.ag}.`:'Solo la cuenta este medio de los que sigues: puede ser información propia o una exclusiva. Fíjate en qué fuentes cita.')
-    :L.length>=2?`La cuentan ${c.n} medios de ${L.join(', ').replace(/, ([^,]*)$/,' y $1')}.`
-    :L.length===1?`La cuentan ${c.n} medios, pero todos los valorados son del mismo lado (${L[0]}).`:`La cuentan ${c.n} medios sin valoración de sesgo.`;
-  $('#rdcont').innerHTML=`<h4>Contraste</h4><p>${resumen}${c.sin&&L.length?` ${c.sin} sin valoración.`:''}${agTxt?` Ojo: ${agTxt}, así que son ${c.indep} ${c.indep===1?'fuente independiente':'fuentes independientes'}, no ${c.n}.`:''}</p>
-   ${c.n>1?`<div class="track wide">${c.meds.filter(x=>x.b).map(x=>`<span class="dot${x.bn!=null?'':' aprox'}" style="left:${50+(x.bn!=null?x.bn:BIAS[x.b][1])*5}%"></span>`).join('')}</div><div class="ends"><span>Izq.</span><span>Der.</span></div>
-   <ul class="vers">${vs.filter(v=>v.id!==n.id).map(v=>`<li><a class="ver" href="${esc(v.link)}" target="_blank" rel="noopener" data-leer="${v.id}"><span class="src">${esc(M[v.src].n)}</span> <time>${hace(v)}</time><b>${esc(v.t)}</b></a></li>`).join('')}</ul>`:''}`;
+  $('#rdcont').innerHTML='<h4>Contraste</h4>'+textoContraste(n,true);
   if(!$('#rd').open)abrir($('#rd'));$('#rd').scrollTop=0;pintar()}
 
 document.addEventListener('click',e=>{
