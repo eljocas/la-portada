@@ -180,6 +180,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 .cmp summary::-webkit-details-marker{display:none}.cmp summary::before{content:"▸";font-size:11px}.cmp[open] summary::before{content:"▾"}
 .cmp p{font-size:14px;color:var(--ink);margin:4px 0 8px}.cmp .vers{margin-top:6px}.cmp .ver b{font-size:16px}
 .trad{position:relative;z-index:2;display:inline-block;font-size:13px;color:var(--soft);margin-top:4px}
+.cmpv{margin:6px 0 10px;max-width:320px}.cmpt{display:block;font-size:13px;margin-bottom:4px}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
@@ -580,8 +581,8 @@ function ficha(m){
   return '';
 }
 const traducir=n=>idioma(M[n.src])==='es'?'':`<a class="trad" href="https://translate.google.com/translate?sl=auto&tl=es&u=${encodeURIComponent(n.link)}" target="_blank" rel="noopener" data-leer="${n.id}">Leer traducida del ${NOMBRE_IDIOMA[idioma(M[n.src])]}</a>`;
-const desplegable=n=>{const c=contraste(versiones(n));if(c.n<2)return traducir(n);
-  return `<details class="cmp"><summary>Cómo lo cuentan ${c.n} medios${c.indep<c.n?` · ${c.indep} ${c.indep===1?'fuente':'fuentes'}`:''}</summary>${textoContraste(n)}<button class="lnk" data-ayuda>Cómo se calcula esto</button></details>${traducir(n)}`};
+const desplegable=n=>{const c=contraste(versiones(n)),m=M[n.src];
+  return `<details class="cmp"><summary>${c.n>1?`Cómo lo cuentan ${c.n} medios${c.indep<c.n?` · ${c.indep} ${c.indep===1?'fuente':'fuentes'}`:''}`:`Ficha de ${esc(m.n)}`}</summary><div class="cmpv"><b class="cmpt">${esc(m.n)}</b>${valoracion(m)}</div>${textoContraste(n)}<button class="lnk" data-ayuda>Cómo se calcula esto</button></details>${traducir(n)}`};
 const enlace=n=>`<a class="tit" href="${esc(n.link)}" target="_blank" rel="noopener" data-leer="${n.id}">${esc(n.t)}</a>`;
 const art=(n,h,p,img)=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}${n.sec==='opinion'?' opi':''}">${img?imagen(n):''}${meta(n)}<${h}>${enlace(n)}</${h}>${p&&n.p?`<p>${esc(n.p)}</p>`:''}${desplegable(n)}</article>`;
 // noticias que solo publica un medio, no de agencia ni opinión ni deportes, de las últimas 24 h
