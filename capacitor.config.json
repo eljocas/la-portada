@@ -1,0 +1,8 @@
+{
+  "appId": "es.eljocas.laportada",
+  "appName": "La Portada",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

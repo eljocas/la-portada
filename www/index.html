@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Portada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700;6..72,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: un diario serio y sereno; una portada que se acaba.
+IDEA: la primera página impresa de un periódico de gran formato, con cabecera, filetes y columnas.
+PICTURE: la propia portada: abridor con foto grande, columna lateral y rejilla de piezas con imagen.
+COLOUR and TYPE: papel blanco, tinta casi negra, rojo de cabecera como único acento; Newsreader para titulares, Inter para firmas y controles.
+LAYOUT: cabecera, secciones, abridor 8/4, rejilla de tres, "Más noticias", cierre con "Tus medios más leídos".
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#141414,#ecebe7);--soft:light-dark(#5b5b5b,#a7a6a1);--rule:light-dark(#d9d7d2,#2f3236);--red:light-dark(#c8102e,#ff5a6e);--panel:light-dark(#f3f2ef,#1b1e22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3,h4{font-family:Newsreader,Georgia,serif}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,article:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+header.mast{border-bottom:3px double var(--ink);padding:18px 0 10px;text-align:center}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--soft)}
+.mast h1{margin:6px 0 2px;font-size:clamp(40px,8vw,76px);line-height:1;font-weight:800;letter-spacing:-.02em}
+.mast .tag{font-size:14px;color:var(--soft);margin:0}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
+.btn.primary{background:var(--ink);color:var(--bg)}
+nav.secs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);padding:6px 0;scrollbar-width:none}
+nav.secs button{flex:none;min-height:44px;padding:0 14px;border:0;background:none;font-size:15px;font-weight:500;border-bottom:3px solid transparent}
+nav.secs button[aria-pressed=true]{border-bottom-color:var(--red);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;font-size:14px}
+.bar input{font-size:16px;min-height:44px;border:1px solid var(--rule);border-radius:999px;padding:0 16px;background:var(--bg);color:var(--ink);width:min(320px,100%)}
+.note{font-size:13px;color:var(--soft);margin:0}
+.src{color:var(--red);font-weight:600;font-size:13px}
+.meta{font-size:13px;color:var(--soft);display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.meta time{white-space:nowrap}
+article{cursor:pointer}
+article:hover h2,article:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+article.read{opacity:.55}
+.img{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:2px;background:var(--panel);margin-bottom:10px}
+.img svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.front{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.lead{padding:20px 28px 24px 0;border-right:1px solid var(--rule)}
+.lead .img{aspect-ratio:16/8}
+.lead h2{font-size:clamp(30px,4.4vw,50px);line-height:1.05;margin:8px 0 14px;font-weight:700;text-wrap:balance}
+.lead p{font-size:17px;max-width:62ch;margin:0 0 12px}
+.side{padding:20px 0 20px 28px;display:flex;flex-direction:column}
+.side article{padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid var(--rule)}
+.side article:last-child{border:0;margin:0}
+.side .img{display:none}.side article:first-child .img{display:block}
+h3{font-size:21px;line-height:1.15;margin:4px 0 6px;font-weight:700;text-wrap:balance}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.grid article{padding:20px 22px;border-right:1px solid var(--rule)}
+.grid article:nth-child(3n){border-right:0}.grid article:nth-child(3n+1){padding-left:0}
+.grid article:nth-child(n+4){border-top:1px solid var(--rule)}
+.grid p,.side p{margin:0 0 8px;font-size:15px;color:var(--soft)}
+.more{padding:20px 0}
+.more h4,.end h4{font:700 24px/1.1 Newsreader,Georgia,serif;margin:0 0 8px}
+.more ol{list-style:none;margin:0;padding:0;columns:2;column-gap:40px;column-rule:1px solid var(--rule)}
+.more li{break-inside:avoid;padding:10px 0;border-bottom:1px solid var(--rule)}
+.more li h3{font-size:17px;margin:2px 0 0}
+.end{padding:32px 0 56px;border-top:3px double var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.end p{margin:0 0 14px;color:var(--soft)}
+.top{list-style:none;margin:0 0 12px;padding:0}
+.top li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.top b{font-weight:600}.top span{color:var(--soft);font-size:14px;white-space:nowrap}
+.empty{padding:60px 0;text-align:center}
+.empty h2{font-size:32px;margin:0 0 8px}
+/* valoraciones */
+.rate{display:grid;gap:6px;font-size:12px;color:var(--soft);min-width:180px}
+.rl{display:flex;justify-content:space-between;gap:8px}
+.rl b{color:var(--ink);font-weight:600;white-space:nowrap}
+.track{position:relative;height:8px;border-radius:4px;background:var(--rule)}
+.track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--soft)}
+.dot{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--bg);transform:translate(-50%,-50%);z-index:1}
+.dot.aprox{background:var(--bg);border-color:var(--ink)}
+.ends{display:flex;justify-content:space-between;font-size:11px}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.seg i{height:8px;border-radius:2px;background:var(--rule)}
+.seg i.on{background:var(--ink)}
+.na{font-size:12px;color:var(--soft);font-style:italic}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(820px,100vw);max-height:92vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{position:sticky;top:0;background:var(--bg);padding:18px 22px 12px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+.dh h2{margin:0;font-size:28px}
+.db{padding:6px 22px 18px}
+.grp{padding:14px 0;border-bottom:1px solid var(--rule)}
+.grp header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grp h3{margin:0;font-size:20px}
+.grp header button{border:0;background:none;color:var(--red);font-weight:600;font-size:14px;min-height:44px;padding:0 6px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,190px) minmax(0,150px);gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
+.sw{width:48px;height:28px;border-radius:14px;border:1px solid var(--rule);background:var(--panel);position:relative;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--soft);transition:left .15s}
+.sw[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}.sw[aria-pressed=true]::after{left:23px;background:var(--bg)}
+.sw{min-height:28px;margin:8px 0}
+.nm b{display:block;font-weight:600}.nm small{color:var(--soft);font-size:12px}
+.flag{color:var(--red);font-size:12px;font-weight:600}
+.df{position:sticky;bottom:0;background:var(--bg);padding:12px 22px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.opt{display:flex;align-items:center;gap:10px;font-size:14px;padding:8px 0;flex-wrap:wrap}
+.opt select{font-size:16px;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}
+details{font-size:14px;color:var(--soft);padding:10px 0}
+details summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
+.reader h2{font-size:30px;line-height:1.1;margin:6px 0 12px}
+.reader .db>p{font-size:17px}
+.reader .rate{max-width:320px;margin:14px 0}
+.cov{border:1px solid var(--rule);border-radius:999px;padding:0 8px;color:var(--ink);font-weight:500;white-space:nowrap}
+.cont{border-top:1px solid var(--rule);margin-top:14px;padding-top:12px}
+.cont h4{font:700 20px/1.1 Newsreader,Georgia,serif;margin:0 0 6px}.cont p{margin:0 0 10px;font-size:15px}
+.track.wide{margin:6px 0 2px}
+.vers{list-style:none;margin:10px 0 0;padding:0}.vers li{border-top:1px solid var(--rule)}
+.vers a{display:block;padding:10px 0;text-decoration:none}.vers time{font-size:13px;color:var(--soft)}
+.vers b{display:block;font:600 17px/1.25 Newsreader,Georgia,serif;margin-top:2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:860px){.front{grid-template-columns:minmax(0,1fr)}.lead{border-right:0;padding-right:0;border-bottom:1px solid var(--rule)}.side{padding-left:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid article{border-right:1px solid var(--rule)!important;padding:18px!important}.grid article:nth-child(2n){border-right:0!important}.grid article:nth-child(2n+1){padding-left:0!important}.grid article:nth-child(n+3){border-top:1px solid var(--rule)}.end{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.grid article{border-right:0!important;padding:16px 0!important}.grid article+article{border-top:1px solid var(--rule)}.more ol{columns:1}.mtop .d2{display:none}dialog{border-radius:14px 14px 0 0;margin-bottom:0}.row{grid-template-columns:auto minmax(0,1fr)}.row .rate,.row .na{grid-column:2}}
+@media(prefers-reduced-motion:no-preference){main{animation:in .4s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.barr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.st{display:block;font-size:12px;margin-top:2px}.st.ok{color:var(--soft)}.st.err{color:var(--red)}
+.lnk{border:0;background:none;padding:6px 0;min-height:32px;color:var(--soft);font-size:12px;text-decoration:underline}
+.frm{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.frm input{flex:1 1 180px;font-size:16px;min-height:44px;border:1px solid var(--rule);border-radius:8px;padding:0 12px;background:var(--bg);color:var(--ink)}
+#nuevo h3{margin:0 0 4px;font-size:20px}
+.cov{border:1px solid var(--rule);border-radius:999px;padding:0 8px;color:var(--ink);font-weight:500;white-space:nowrap}
+.cont{border-top:1px solid var(--rule);margin-top:14px;padding-top:12px}
+.cont h4{font:700 20px/1.1 Newsreader,Georgia,serif;margin:0 0 6px}.cont p{margin:0 0 10px;font-size:15px}
+.track.wide{margin:6px 0 2px}
+.vers{list-style:none;margin:10px 0 0;padding:0}.vers li{border-top:1px solid var(--rule)}
+.ver{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 0}.ver time{font-size:13px;color:var(--soft)}
+.ver b{display:block;font:600 17px/1.25 Newsreader,Georgia,serif;margin-top:2px}
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="mast">
+  <div class="mtop"><span id="fecha"></span><button class="btn" id="abrir">Mis medios</button></div>
+  <h1>La Portada</h1>
+  <p class="tag">Tus medios, en una sola primera página</p>
+</header>
+<nav class="secs" id="secs" aria-label="Secciones"></nav>
+<div class="bar">
+  <p class="note" id="edicion">Preparando tu edición…</p>
+  <div class="barr"><button class="btn" id="act">Actualizar</button><input type="search" id="q" placeholder="Buscar en la portada" aria-label="Buscar"></div>
+</div>
+<main id="main"><div class="empty"><h2>Montando tu portada</h2><p class="note" id="prog">Leyendo los RSS de tus medios…</p></div></main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgt">
+  <div class="dh"><h2 id="dlgt">Mis medios</h2><button class="btn" data-close>Cerrar</button></div>
+  <div class="db">
+    <details><summary>Qué significan las barras</summary>
+      <p><b>Sesgo</b>: posición de izquierda a derecha según Media Bias/Fact Check (MBFC). El punto relleno es su puntuación exacta; el punto hueco, la mitad de su categoría cuando solo publica la categoría.</p>
+      <p><b>Rigor factual</b>: escala de MBFC, de "Bajo" a "Muy alto", basada en verificaciones fallidas, fuentes y transparencia.</p>
+      <p>MBFC es un sitio estadounidense con un método en parte subjetivo, y su izquierda y derecha no son las de España. Úsalo como una pista, no como un veredicto.</p>
+    </details>
+    <div class="opt"><label for="orden">Orden</label>
+      <select id="orden"><option value="mix">Intercalar medios</option><option value="hora">Más reciente primero</option></select>
+      <label for="limite">Noticias por portada</label>
+      <select id="limite"><option>15</option><option>25</option><option>40</option></select>
+      <label for="fondo">Fondo</label>
+      <select id="fondo"><option value="light">Blanco</option><option value="dark">Oscuro</option><option value="auto">Como el sistema</option></select></div>
+    <div id="grupos"></div>
+    <form id="nuevo" class="grp">
+      <h3>Añadir un medio</h3>
+      <p class="note">Pega la dirección de su RSS (suele estar en el pie de la web o en /rss o /feed).</p>
+      <div class="frm"><input id="nn" placeholder="Nombre" required aria-label="Nombre del medio"><input id="nu" type="url" placeholder="https://…/rss" required aria-label="Dirección RSS"><button class="btn primary">Añadir</button></div>
+    </form>
+  </div>
+  <div class="df"><span id="dcuenta" class="note"></span><button class="btn primary" data-close>Ver portada</button></div>
+</dialog>
+
+<dialog id="rd" class="reader" aria-labelledby="rdt">
+  <div class="dh"><span class="src" id="rdsrc"></span><button class="btn" data-close>Cerrar</button></div>
+  <div class="db"><div class="img" id="rdimg"></div><h2 id="rdt"></h2><div class="meta" id="rdmeta"></div><p id="rdp"></p>
+  <div id="rdrate"></div><div id="rdcont" class="cont"></div>
+  <p class="note">Aquí solo ves la entradilla que el propio medio publica en su RSS. La noticia se lee en su web, con su publicidad o su suscripción.</p>
+  <div class="acts"><button class="btn primary" id="rdlink">Leer en el medio</button><button class="btn" data-close>Volver</button></div></div>
+</dialog>
+
+<script>
+{
+// ---------- Medios: [id, nombre, web, RSS, sesgo MBFC, puntuación exacta, rigor, nota/tema] ----------
+const GRUPOS=[
+ {id:'nac',nombre:'Nacionales',medios:[
+  ['elpais','El País','elpais.com','https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada','LC',null,'H'],
+  ['elmundo','El Mundo','elmundo.es','https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml','RC',2.8,'MF'],
+  ['eldiario','elDiario.es','eldiario.es','https://www.eldiario.es/rss/','LC',null,'H'],
+  ['abc','ABC','abc.es','https://www.abc.es/rss/2.0/portada/','RC',null,'H'],
+  ['vanguardia','La Vanguardia','lavanguardia.com','https://www.lavanguardia.com/rss/home.xml','LC',-3.0,'H'],
+  ['publico','Público','publico.es','https://www.publico.es/rss/','LC',-4.7,'H'],
+  ['elespanol','El Español','elespanol.com','https://www.elespanol.com/rss/','RC',null,'MF'],
+  ['eldebate','El Debate','eldebate.com','https://www.eldebate.com/rss/home.xml','R',null,'MF'],
+  ['libertad','Libertad Digital','libertaddigital.com','https://feeds2.feedburner.com/libertaddigital/portada','R',6.6,'MF'],
+  ['okdiario','OKdiario','okdiario.com','https://okdiario.com/feed','R',8.0,'M','MBFC lo clasifica como fuente cuestionable'],
+  ['20min','20minutos','20minutos.es','https://www.20minutos.es/rss/'],
+  ['confi','El Confidencial','elconfidencial.com','https://rss.elconfidencial.com/espana/'],
+  ['rtve','RTVE','rtve.es','https://api2.rtve.es/rss/temas_noticias.xml'],
+  ['larazon','La Razón','larazon.es','https://www.larazon.es/rss/portada.xml'],
+  ['infolibre','infoLibre','infolibre.es','https://www.infolibre.es/rss/'],
+  ['periodico','El Periódico','elperiodico.com','https://www.elperiodico.com/es/rss/rss_portada.xml'],
+  ['ser','Cadena SER','cadenaser.com','https://cadenaser.com/feed/'],
+  ['cope','COPE','cope.es','https://www.cope.es/api/es/news/rss.xml'],
+  ['objective','The Objective','theobjective.com','https://theobjective.com/feed/']]},
+ {id:'agv',nombre:'Agencias y verificadores',medios:[
+  ['efe','Agencia EFE','efe.com','https://efe.com/feed/','C',null,'H'],
+  ['europapress','Europa Press','europapress.es','https://www.europapress.es/rss/rss.aspx','C',null,'H'],
+  ['newtral','Newtral','newtral.es','https://www.newtral.es/feed/','C',-1.6,'H'],
+  ['maldita','Maldita.es','maldita.es','https://maldita.es/feed/','C',null,'H']]},
+ {id:'bal',nombre:'Mallorca y Baleares',medios:[
+  ['dm','Diario de Mallorca','diariodemallorca.es','https://www.diariodemallorca.es/rss/'],
+  ['uh','Última Hora','ultimahora.es','https://www.ultimahora.es/rss/'],
+  ['ara','Ara Balears','arabalears.cat','https://www.arabalears.cat/rss/'],
+  ['ib3','IB3 Notícies','ib3.org','https://ib3.org/feed'],
+  ['md','Mallorcadiario','mallorcadiario.com','https://www.mallorcadiario.com/rss/'],
+  ['dbal','dBalears','dbalears.cat','https://www.dbalears.cat/rss/'],
+  ['cronica','Crónica Balear','cronicabalear.es','https://www.cronicabalear.es/feed/'],
+  ['menorca','Menorca','menorca.info','https://www.menorca.info/rss/'],
+  ['pdi','Periódico de Ibiza','periodicodeibiza.es','https://www.periodicodeibiza.es/rss/'],
+  ['ddi','Diario de Ibiza','diariodeibiza.es','https://www.diariodeibiza.es/rss/'],
+  ['mdb','Majorca Daily Bulletin','majorcadailybulletin.com','https://www.majorcadailybulletin.com/rss/']]},
+ {id:'int',nombre:'Internacionales',medios:[
+  ['bbc','BBC News','bbc.com/news','https://feeds.bbci.co.uk/news/world/rss.xml','C',1.5,'MF'],
+  ['guardian','The Guardian','theguardian.com','https://www.theguardian.com/world/rss','LC',-3.6,'H'],
+  ['lemonde','Le Monde','lemonde.fr','https://www.lemonde.fr/rss/une.xml','LC',-3.4,'H'],
+  ['reuters','Reuters','reuters.com','https://news.google.com/rss/search?q=site:reuters.com&hl=en-US&gl=US&ceid=US:en','C',null,'VH','Sin RSS propio: llega a través de Google Noticias'],
+  ['nyt','The New York Times','nytimes.com','https://rss.nytimes.com/services/xml/rss/nyt/World.xml','LC',null,'H'],
+  ['corriere','Corriere della Sera','corriere.it','https://xml2.corriereobjects.it/rss/homepage.xml','C',null,'H']]},
+ {id:'tem',nombre:'Temáticos',medios:[
+  ['xataka','Xataka','xataka.com','https://www.xataka.com/feedburner.xml',,,,'tecnología'],
+  ['genbeta','Genbeta','genbeta.com','https://www.genbeta.com/feedburner.xml',,,,'tecnología'],
+  ['hipertextual','Hipertextual','hipertextual.com','https://hipertextual.com/feed',,,,'tecnología'],
+  ['sinc','Agencia SINC','agenciasinc.es','https://www.agenciasinc.es/rss',,,,'ciencia'],
+  ['cultural','El Cultural','elcultural.com','https://www.elcultural.com/rss',,,,'cultura'],
+  ['jotdown','Jot Down','jotdown.es','https://www.jotdown.es/feed/',,,,'cultura'],
+  ['mondo','Mondo Sonoro','mondosonoro.com','https://www.mondosonoro.com/feed/',,,,'música'],
+  ['rockdelux','Rockdelux','rockdelux.com','https://www.rockdelux.com/rss',,,,'música'],
+  ['jenesaispop','Jenesaispop','jenesaispop.com','https://jenesaispop.com/feed/',,,,'música'],
+  ['archdaily','ArchDaily','archdaily.com','https://www.archdaily.com/feed',,,,'arquitectura'],
+  ['plataforma','Plataforma Arquitectura','plataformaarquitectura.cl','https://www.plataformaarquitectura.cl/cl/feed',,,,'arquitectura'],
+  ['metalocus','Metalocus','metalocus.es','https://www.metalocus.es/es/rss.xml',,,,'arquitectura']]}
+];
+const BIAS={L:['Izquierda',-7.5],LC:['Centroizquierda',-3.5],C:['Mínimo sesgo',0],RC:['Centroderecha',3.5],R:['Derecha',7.5]};
+const FACT={VH:['Muy alto',5],H:['Alto',4],MF:['Mayormente fiable',3],M:['Mixto',2],L:['Bajo',1]};
+const SECS=[['todo','Portada'],['espana','España'],['baleares','Baleares'],['internacional','Internacional'],['tecnologia','Tecnología'],['ciencia','Ciencia'],['cultura','Cultura'],['musica','Música'],['arquitectura','Arquitectura']];
+const TEMA={'tecnología':'tecnologia','ciencia':'ciencia','cultura':'cultura','música':'musica','arquitectura':'arquitectura'};
+const INICIALES=['elpais','elmundo','eldiario','abc','vanguardia','20min','confi','rtve','dm','uh','ara','ib3','md','dbal','bbc','guardian','lemonde','nyt','corriere','xataka','genbeta','cultural','mondo','archdaily'];
+
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const M={};
+function cargarMedios(){
+  for(const k in M)delete M[k];
+  const rssPropio=LS.get('lp-rss',{});
+  GRUPOS.forEach(g=>g.medios.forEach(m=>M[m[0]]={id:m[0],n:m[1],web:m[2],rss:rssPropio[m[0]]||m[3],rssOrig:m[3],b:m[4],bn:m[5],f:m[6],nota:m[7],grp:g.id}));
+  const extra=LS.get('lp-extra',[]);
+  let g=GRUPOS.find(x=>x.id==='mios');
+  if(extra.length&&!g){g={id:'mios',nombre:'Añadidos por ti',medios:[]};GRUPOS.push(g)}
+  if(g)g.medios=extra.map(e=>[e.id,e.n,e.web,e.rss]);
+  extra.forEach(e=>M[e.id]={id:e.id,n:e.n,web:e.web,rss:e.rss,grp:'mios',propio:true});
+}
+cargarMedios();
+let activos=new Set(LS.get('lp-medios',INICIALES).filter(k=>M[k]));
+let leidos=new Set(LS.get('lp-leidos',[]));
+let lect=LS.get('lp-lect',{});
+let orden=LS.get('lp-orden','mix'),limite=LS.get('lp-limite',25),fondo=LS.get('lp-fondo','light');
+let estado=LS.get('lp-estado',{}); // id -> {ok, n, err}
+let noticias=[],edicion=LS.get('lp-edicion',0);
+let sec='todo',q='',actual=null,cargando=false;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const secNom=id=>(SECS.find(s=>s[0]===id)||['',''])[1];
+const urlWeb=m=>'https://'+m.web.replace(/^https?:\/\//,'');
+const minDe=n=>n.t0?Math.max(0,Math.round((Date.now()-n.t0)/60000)):null;
+const hace=n=>{const m=minDe(n);if(m==null)return '';if(m<60)return `hace ${m} min`;if(m<1440)return `hace ${Math.floor(m/60)} h`;return `hace ${Math.floor(m/1440)} d`};
+const Cap=window.Capacitor&&window.Capacitor.Plugins||{};
+
+// ---------- Fondo ----------
+const aplicarFondo=()=>{const r=document.documentElement;if(fondo==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',fondo)};
+aplicarFondo();
+
+// ---------- Lectura de RSS ----------
+const quitarHtml=h=>{if(!h)return '';const d=new DOMParser().parseFromString(h,'text/html');return (d.body.textContent||'').replace(/\s+/g,' ').trim()};
+const primeraImg=h=>{if(!h)return null;const m=h.match(/<img[^>]+src=["']([^"']+)["']/i);return m?m[1]:null};
+const tag=(el,...ns)=>{for(const n of ns){const x=el.getElementsByTagName(n)[0];if(x)return x}return null};
+const txt=(el,...ns)=>{const x=tag(el,...ns);return x?x.textContent.trim():''};
+function seccion(m,cats,link){
+  if(m.grp==='bal')return 'baleares';
+  if(m.grp==='int')return 'internacional';
+  if(m.grp==='tem')return TEMA[m.nota]||'cultura';
+  const s=(cats+' '+link).toLowerCase();
+  if(/internacional|\/mundo|world|europa|eeuu|america/.test(s))return 'internacional';
+  if(/baleares|mallorca|menorca|ibiza|eivissa|palma/.test(s))return 'baleares';
+  if(/tecnolog/.test(s))return 'tecnologia';
+  if(/ciencia/.test(s))return 'ciencia';
+  if(/musica|música/.test(s))return 'musica';
+  if(/cultura|libros|cine|arte/.test(s))return 'cultura';
+  return 'espana';
+}
+function parsear(xml,m){
+  const doc=new DOMParser().parseFromString(xml,'text/xml');
+  if(doc.getElementsByTagName('parsererror').length)throw new Error('El RSS no se puede leer');
+  const items=[...doc.getElementsByTagName('item'),...doc.getElementsByTagName('entry')].slice(0,30);
+  const limite48=Date.now()-48*3600e3;
+  return items.map(it=>{
+    let link=txt(it,'link');
+    if(!link){const ls=[...it.getElementsByTagName('link')];const a=ls.find(l=>(l.getAttribute('rel')||'alternate')==='alternate')||ls[0];link=a?a.getAttribute('href'):''}
+    const fecha=txt(it,'pubDate','published','updated','dc:date');const t0=fecha?Date.parse(fecha):NaN;
+    const descHtml=txt(it,'description','summary')||'';const contHtml=txt(it,'content:encoded','content');
+    let img=null;const mc=tag(it,'media:content','media:thumbnail');if(mc)img=mc.getAttribute('url');
+    if(!img){const en=[...it.getElementsByTagName('enclosure')].find(e=>/image/.test(e.getAttribute('type')||'')||/\.(jpe?g|png|webp)/i.test(e.getAttribute('url')||''));if(en)img=en.getAttribute('url')}
+    if(!img)img=primeraImg(descHtml)||primeraImg(contHtml);
+    const cats=[...it.getElementsByTagName('category')].map(c=>c.textContent||c.getAttribute('term')||'').join(' ');
+    let p=quitarHtml(descHtml)||quitarHtml(contHtml);if(p.length>280)p=p.slice(0,277).replace(/\s\S*$/,'')+'…';
+    const t=quitarHtml(txt(it,'title'));
+    return {src:m.id,t,p,link:(link||'').trim(),img:img&&/^https?:/.test(img)?img.replace(/^http:/,'https:'):null,t0:isNaN(t0)?null:t0,sec:seccion(m,cats,link||'')};
+  }).filter(n=>n.t&&n.link&&(!n.t0||n.t0>limite48));
+}
+function conTiempo(p,ms){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('Sin respuesta')),ms))])}
+async function leerMedio(m){
+  const r=await conTiempo(fetch(m.rss,{headers:{'Accept':'application/rss+xml, application/atom+xml, application/xml, text/xml, */*'}}),15000);
+  if(!r.ok)throw new Error('Error '+r.status);
+  return parsear(await r.text(),m);
+}
+async function actualizar(){
+  if(cargando)return;cargando=true;$('#act').disabled=true;
+  const ids=[...activos];let hechos=0;const todas=[];
+  const pr=()=>{const e=$('#prog');if(e)e.textContent=`Leyendo los RSS de tus medios… ${hechos} de ${ids.length}`};pr();
+  $('#edicion').textContent='Actualizando…';
+  const cola=ids.slice();
+  async function trabajador(){while(cola.length){const id=cola.shift(),m=M[id];
+    try{const l=await leerMedio(m);todas.push(...l);estado[id]={ok:true,n:l.length,at:Date.now()}}
+    catch(e){estado[id]={ok:false,err:String(e.message||e).slice(0,80),at:Date.now()}}
+    hechos++;pr()}}
+  await Promise.all(Array.from({length:6},trabajador));
+  // conserva noticias de medios que han fallado esta vez
+  const fallidos=new Set(ids.filter(id=>!estado[id].ok));
+  noticias.filter(n=>fallidos.has(n.src)).forEach(n=>todas.push(n));
+  noticias=agrupar(todas);edicion=Date.now();
+  LS.set('lp-cache',noticias.map(({id,...r})=>r));LS.set('lp-edicion',edicion);LS.set('lp-estado',estado);
+  cargando=false;$('#act').disabled=false;pintar();if($('#dlg').open)grupos();
+}
+
+// ---------- Agrupar la misma historia en varios medios ----------
+const VACIAS=new Set('para como pero sobre tras entre desde hasta este esta estos estas porque cuando donde contra sus una unos unas del los las por con que más mas sin ante bajo tiene tienen será sido the and for with from that this have after over into dels amb per una els les sobre'.split(' '));
+const fichas=t=>new Set(t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñç ]/g,' ').split(/\s+/).filter(w=>w.length>3&&!VACIAS.has(w)));
+function agrupar(lista){
+  const vistos=new Set();lista=lista.filter(n=>vistos.has(n.link)?false:(vistos.add(n.link),true));
+  lista.sort((a,b)=>(b.t0||0)-(a.t0||0));
+  lista.forEach((n,i)=>{n.id=i;n.f=fichas(n.t+' '+n.p.slice(0,120))});
+  const padre=lista.map((_,i)=>i);const raiz=i=>padre[i]===i?i:(padre[i]=raiz(padre[i]));
+  for(let i=0;i<lista.length;i++)for(let j=i+1;j<lista.length;j++){
+    const a=lista[i],b=lista[j];if(a.src===b.src)continue;
+    if(a.t0&&b.t0&&Math.abs(a.t0-b.t0)>36*3600e3)continue;
+    let c=0;for(const w of a.f)if(b.f.has(w))c++;
+    if(c>=3&&c/Math.min(a.f.size,b.f.size)>=0.45)padre[raiz(j)]=raiz(i);
+  }
+  lista.forEach((n,i)=>{n.h='h'+raiz(i);delete n.f});
+  return lista;
+}
+
+// ---------- Imágenes ----------
+const PAL={espana:['#c9d6df','#52616b','#1e2022'],baleares:['#9fd3e6','#1b6f8f','#f2c14e'],internacional:['#d8e2dc','#3d5a80','#293241'],tecnologia:['#dfe7fd','#4361ee','#1d1d35'],ciencia:['#d7f0e5','#2a9d8f','#264653'],cultura:['#f4e3d7','#9c6644','#3c2a21'],musica:['#e9d8fd','#6d3fb8','#1b1029'],arquitectura:['#ece8e1','#8a817c','#33302e']};
+function dibujo(s,id){const [a,b,c]=PAL[s]||PAL.espana;const r=k=>((id*9301+k*49297)%233280)/233280;let x='';
+ if(s==='baleares')x=`<circle cx="${280+r(1)*60}" cy="70" r="34" fill="${c}"/><path d="M0 150 Q100 ${120+r(2)*30} 200 150 T400 150 V225 H0Z" fill="${b}"/>`;
+ else if(s==='musica')x=`<circle cx="200" cy="112" r="88" fill="${c}"/><circle cx="200" cy="112" r="24" fill="${b}"/>`;
+ else if(s==='tecnologia'||s==='ciencia'){for(let i=0;i<6;i++)x+=`<path d="M0 ${30+i*32} H${120+r(i)*120} V${50+i*28} H400" stroke="${b}" stroke-width="3" fill="none"/>`}
+ else{for(let i=0;i<7;i++){const h=60+r(i)*110;x+=`<rect x="${i*58}" y="${225-h}" width="${40+r(i+9)*30}" height="${h}" fill="${i%2?b:c}"/>`}}
+ return `<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="225" fill="${a}"/>${x}</svg>`}
+const imagen=n=>`<div class="img">${n.img?`<img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-sec="${n.sec}" data-id="${n.id}">`:dibujo(n.sec,n.id)}</div>`;
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.sec){i.parentNode.innerHTML=dibujo(i.dataset.sec,+i.dataset.id)}},true);
+
+// ---------- Valoraciones y contraste ----------
+function valoracion(m){
+  if(!m.b)return `<span class="na">Sin valoración en MBFC</span>`;
+  const [bl,mid]=BIAS[m.b],pos=m.bn!=null?m.bn:mid,[fl,fn]=FACT[m.f];
+  return `<div class="rate"><div class="rl"><span>Sesgo</span><b>${bl}${m.bn!=null?` (${m.bn>0?'+':''}${m.bn})`:''}</b></div>
+   <div class="track"><span class="dot${m.bn!=null?'':' aprox'}" style="left:${50+pos*5}%"></span></div><div class="ends"><span>Izq.</span><span>Der.</span></div>
+   <div class="rl"><span>Rigor factual</span><b>${fl}</b></div><div class="seg">${[1,2,3,4,5].map(i=>`<i class="${i<=fn?'on':''}"></i>`).join('')}</div>
+   ${m.nota&&m.b?`<span class="flag">${esc(m.nota)}</span>`:''}</div>`}
+const versiones=n=>noticias.filter(x=>x.h===n.h&&activos.has(x.src));
+const lado=m=>!m.b?null:(m.b==='L'||m.b==='LC')?'izq':(m.b==='C'?'cen':'der');
+const LADO={izq:'izquierda',cen:'centro',der:'derecha'};
+function contraste(vs){const meds=[...new Set(vs.map(v=>v.src))].map(k=>M[k]);return {n:meds.length,meds,lados:new Set(meds.map(lado).filter(Boolean)),sin:meds.filter(m=>!m.b).length}}
+
+// ---------- Portada ----------
+function lista(){
+  let l=noticias.filter(n=>activos.has(n.src)&&(sec==='todo'||n.sec===sec));
+  if(q){const k=q.toLowerCase();l=l.filter(n=>(n.t+' '+n.p+' '+M[n.src].n).toLowerCase().includes(k))}
+  l.sort((a,b)=>(b.t0||0)-(a.t0||0));
+  const vista=new Set();l=l.filter(n=>vista.has(n.h)?false:(vista.add(n.h),true));
+  if(orden==='mix'){const cola={};l.forEach(n=>(cola[n.src]=cola[n.src]||[]).push(n));
+    const f=Object.keys(cola);const out=[];while(out.length<l.length)f.forEach(k=>{if(cola[k].length)out.push(cola[k].shift())});l=out}
+  l=l.slice(0,+limite);
+  const cand=l.slice(0,6);let best=0;cand.forEach((n,i)=>{const a=versiones(n).length,b=versiones(cand[best]).length;if(a>b||(a===b&&n.img&&!cand[best].img))best=i});
+  if(best){const [x]=l.splice(best,1);l.unshift(x)}
+  return l;
+}
+const meta=n=>{const c=contraste(versiones(n));return `<div class="meta"><span class="src">${esc(M[n.src].n)}</span><span>${esc(secNom(n.sec))}</span><time>${hace(n)}</time>${c.n>1?`<span class="cov">En ${c.n} medios</span>`:''}</div>`};
+const art=(n,h,p,img)=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}" tabindex="0">${img?imagen(n):''}${meta(n)}<${h}>${esc(n.t)}</${h}>${p&&n.p?`<p>${esc(n.p)}</p>`:''}</article>`;
+function masLeidos(){
+  const top=Object.entries(lect).filter(([k])=>M[k]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(!top.length)return `<p>Cuando abras noticias, aquí verás qué medios lees más.</p>`;
+  return `<ul class="top">${top.map(([k,v])=>`<li><div><b>${esc(M[k].n)}</b> <span>${v} ${v===1?'noticia':'noticias'}</span></div><button class="btn" data-web="${esc(urlWeb(M[k]))}">Apoyarlo</button></li>`).join('')}</ul><p class="note">Si lees a menudo un medio, una suscripción o una donación es lo que le permite seguir haciéndolo.</p>`}
+function pintar(){
+  $('#fecha').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
+  $('#secs').innerHTML=SECS.map(s=>`<button data-sec="${s[0]}" aria-pressed="${s[0]===sec}">${s[1]}</button>`).join('');
+  if(!cargando)$('#edicion').textContent=edicion?`Edición de las ${new Date(edicion).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} · ${activos.size} medios`:'';
+  $('#dcuenta').textContent=`${activos.size} medios activos`;
+  const m=$('#main');
+  if(!activos.size){m.innerHTML=`<div class="empty"><h2>No hay medios elegidos</h2><p class="note">Activa al menos uno para montar tu portada.</p><p><button class="btn primary" id="abrir2">Elegir medios</button></p></div>`;return}
+  if(!noticias.length){if(!cargando)m.innerHTML=`<div class="empty"><h2>Sin noticias</h2><p class="note">No se ha podido leer ningún medio. Comprueba la conexión y pulsa Actualizar.</p></div>`;return}
+  const l=lista();
+  if(!l.length){m.innerHTML=`<div class="empty"><h2>Nada por aquí</h2><p class="note">Ninguno de tus medios tiene noticias${q?' con esa búsqueda':' en esta sección'}.</p></div>`;return}
+  const [a,...r]=l,side=r.slice(0,3),grid=r.slice(3,9),mas=r.slice(9);
+  m.innerHTML=`<section class="front"><div class="lead">${art(a,'h2',true,true)}</div><div class="side">${side.map((n,i)=>art(n,'h3',true,i===0)).join('')}</div></section>
+  ${grid.length?`<section class="grid">${grid.map(n=>art(n,'h3',true,true)).join('')}</section>`:''}
+  ${mas.length?`<section class="more"><h4>Más noticias</h4><ol>${mas.map(n=>`<li>${art(n,'h3',false,false)}</li>`).join('')}</ol></section>`:''}
+  <section class="end"><div><h4>Ya estás al día</h4><p>${l.length} noticias de ${new Set(l.map(n=>n.src)).size} medios. No hay más portada: hasta la próxima edición.</p><button class="btn" id="arriba">Volver arriba</button></div>
+  <div><h4>Tus medios más leídos</h4>${masLeidos()}</div></section>`;
+}
+function estadoMedio(m){const e=estado[m.id];if(!e)return '';return e.ok?`<span class="st ok">${e.n} noticias</span>`:`<span class="st err">No carga: ${esc(e.err)}</span>`}
+function grupos(){
+  $('#grupos').innerHTML=GRUPOS.map(g=>{const on=g.medios.every(x=>activos.has(x[0]));
+    return `<div class="grp"><header><h3>${esc(g.nombre)}</h3><button data-grp="${g.id}">${on?'Quitar todos':'Activar todos'}</button></header>${g.medios.map(x=>{const m=M[x[0]];
+      return `<div class="row"><button class="sw" data-m="${m.id}" aria-pressed="${activos.has(m.id)}" aria-label="Mostrar ${esc(m.n)}"></button>
+      <div class="nm"><b>${esc(m.n)}</b><small>${esc(m.b?m.web:(m.nota||m.web))}</small>${estadoMedio(m)}<button class="lnk" data-rss="${m.id}">Editar RSS</button></div>${valoracion(m)}</div>`}).join('')}</div>`}).join('');
+}
+function guardarActivos(){LS.set('lp-medios',[...activos]);pintar();grupos()}
+
+// ---------- Diálogos y enlaces ----------
+function abrir(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function cerrar(d){try{d.close()}catch(e){d.removeAttribute('open')}}
+function abrirWeb(url){if(Cap.Browser&&Cap.Browser.open)Cap.Browser.open({url}).catch(()=>{location.href=url});else window.open(url,'_blank')||(location.href=url)}
+function leer(id){const n=noticias[id];if(!n)return;const m=M[n.src];actual=n;
+  leidos.add(n.link);LS.set('lp-leidos',[...leidos].slice(-600));lect[n.src]=(lect[n.src]||0)+1;LS.set('lp-lect',lect);
+  $('#rdsrc').textContent=m.n;$('#rdt').textContent=n.t;$('#rdp').textContent=n.p;$('#rdimg').innerHTML=n.img?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer" data-sec="${n.sec}" data-id="${n.id}">`:dibujo(n.sec,n.id);
+  $('#rdmeta').innerHTML=`<span>${esc(secNom(n.sec))}</span><time>${hace(n)}</time>`;$('#rdrate').innerHTML=valoracion(m);
+  $('#rdlink').textContent='Leer en '+m.n;
+  const vs=versiones(n),c=contraste(vs),L=[...c.lados].map(x=>LADO[x]);
+  const resumen=c.n<2?'Solo la publica este medio de los que tienes activos. Conviene esperar a que otros la confirmen.'
+    :L.length>=2?`La cuentan ${c.n} medios de ${L.join(', ').replace(/, ([^,]*)$/,' y $1')}.`
+    :L.length===1?`La cuentan ${c.n} medios, pero todos los valorados son del mismo lado (${L[0]}).`:`La cuentan ${c.n} medios sin valoración de sesgo.`;
+  $('#rdcont').innerHTML=`<h4>Contraste</h4><p>${resumen}${c.sin&&L.length?` ${c.sin} sin valoración.`:''}</p>
+   ${c.n>1?`<div class="track wide">${c.meds.filter(x=>x.b).map(x=>`<span class="dot${x.bn!=null?'':' aprox'}" style="left:${50+(x.bn!=null?x.bn:BIAS[x.b][1])*5}%"></span>`).join('')}</div><div class="ends"><span>Izq.</span><span>Der.</span></div>
+   <ul class="vers">${vs.filter(v=>v.id!==n.id).map(v=>`<li><button class="ver" data-id="${v.id}"><span class="src">${esc(M[v.src].n)}</span> <time>${hace(v)}</time><b>${esc(v.t)}</b></button></li>`).join('')}</ul>`:''}`;
+  if(!$('#rd').open)abrir($('#rd'));$('#rd').scrollTop=0;pintar()}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,article');if(!t)return;
+  if(t.id==='abrir'||t.id==='abrir2'){grupos();abrir($('#dlg'))}
+  else if(t.dataset.close!==undefined)cerrar(t.closest('dialog'));
+  else if(t.id==='arriba')window.scrollTo({top:0,behavior:'smooth'});
+  else if(t.id==='act')actualizar();
+  else if(t.id==='rdlink'&&actual)abrirWeb(actual.link);
+  else if(t.dataset.web)abrirWeb(t.dataset.web);
+  else if(t.dataset.sec){sec=t.dataset.sec;pintar();window.scrollTo(0,0)}
+  else if(t.dataset.m){const k=t.dataset.m,nuevo=!activos.has(k);nuevo?activos.add(k):activos.delete(k);guardarActivos();if(nuevo&&!noticias.some(n=>n.src===k))unMedio(k)}
+  else if(t.dataset.grp){const g=GRUPOS.find(x=>x.id===t.dataset.grp),on=g.medios.every(x=>activos.has(x[0]));g.medios.forEach(x=>on?activos.delete(x[0]):activos.add(x[0]));guardarActivos();if(!on)actualizar()}
+  else if(t.dataset.rss){const m=M[t.dataset.rss];editarRss(m,t)}
+  else if(t.classList.contains('ver'))leer(+t.dataset.id);
+  else if(t.tagName==='ARTICLE')leer(+t.dataset.id);
+});
+async function unMedio(k){const m=M[k];try{const l=await leerMedio(m);estado[k]={ok:true,n:l.length};noticias=agrupar([...noticias.filter(n=>n.src!==k),...l])}catch(e){estado[k]={ok:false,err:String(e.message||e).slice(0,80)}}
+  LS.set('lp-estado',estado);LS.set('lp-cache',noticias.map(({id,...r})=>r));pintar();if($('#dlg').open)grupos()}
+function editarRss(m,btn){
+  const caja=document.createElement('div');caja.className='frm';
+  caja.innerHTML=`<input type="url" value="${esc(m.rss)}" aria-label="RSS de ${esc(m.n)}"><button class="btn primary" type="button">Guardar</button>${m.propio?'<button class="btn" type="button" data-borrar>Quitar</button>':(m.rss!==m.rssOrig?'<button class="btn" type="button" data-orig>Original</button>':'')}`;
+  btn.replaceWith(caja);const inp=caja.querySelector('input');inp.focus();
+  caja.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ev.stopPropagation();
+    if(b.dataset.borrar!==undefined){LS.set('lp-extra',LS.get('lp-extra',[]).filter(x=>x.id!==m.id));activos.delete(m.id);noticias=noticias.filter(n=>n.src!==m.id);cargarMedios();guardarActivos();return}
+    const rp=LS.get('lp-rss',{});
+    if(b.dataset.orig!==undefined)delete rp[m.id];else if(m.propio){LS.set('lp-extra',LS.get('lp-extra',[]).map(x=>x.id===m.id?{...x,rss:inp.value.trim()}:x))}else rp[m.id]=inp.value.trim();
+    LS.set('lp-rss',rp);cargarMedios();activos.add(m.id);guardarActivos();unMedio(m.id)});
+}
+$('#nuevo').addEventListener('submit',e=>{e.preventDefault();const n=$('#nn').value.trim(),u=$('#nu').value.trim();if(!n||!u)return;
+  let web='';try{web=new URL(u).hostname.replace(/^www\./,'')}catch(x){return}
+  const id='x'+Date.now().toString(36);LS.set('lp-extra',[...LS.get('lp-extra',[]),{id,n,web,rss:u}]);
+  cargarMedios();activos.add(id);$('#nn').value='';$('#nu').value='';guardarActivos();unMedio(id)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='ARTICLE')leer(+e.target.dataset.id)});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim();pintar()});
+$('#orden').value=orden;$('#limite').value=String(limite);$('#fondo').value=fondo;
+$('#orden').addEventListener('change',e=>{orden=e.target.value;LS.set('lp-orden',orden);pintar()});
+$('#limite').addEventListener('change',e=>{limite=+e.target.value;LS.set('lp-limite',limite);pintar()});
+$('#fondo').addEventListener('change',e=>{fondo=e.target.value;LS.set('lp-fondo',fondo);aplicarFondo()});
+
+// botón atrás de Android
+if(Cap.App&&Cap.App.addListener)Cap.App.addListener('backButton',()=>{
+  const d=[...document.querySelectorAll('dialog')].find(x=>x.open);
+  if(d)cerrar(d);else if(sec!=='todo'){sec='todo';pintar()}else Cap.App.exitApp()});
+// al volver a la app tras más de 30 min, nueva edición
+if(Cap.App&&Cap.App.addListener)Cap.App.addListener('resume',()=>{if(Date.now()-edicion>30*60e3)actualizar()});
+
+// arranque: muestra la última edición guardada y, si tiene más de 30 min, prepara una nueva
+noticias=agrupar(LS.get('lp-cache',[]));
+pintar();
+if(!noticias.length||Date.now()-edicion>30*60e3)actualizar();
+}
+
+</script>
+</body>
+</html>
