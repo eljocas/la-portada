@@ -149,6 +149,8 @@ button:disabled{opacity:.5}
 .mio select{font-size:16px;min-height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 6px;max-width:170px}
 .seg.mia i.on{background:var(--red)}
 .filtro{border-top:1px solid var(--rule);margin-top:6px;padding-top:4px}.filtro h3{font-size:20px;margin:10px 0 0}
+.lg{display:inline-block;font:600 11px/1 Inter,sans-serif;border:1px solid var(--soft);color:var(--soft);border-radius:4px;padding:3px 4px;vertical-align:middle}
+.idiomas{gap:4px 14px}.idiomas>span{width:100%}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
@@ -177,13 +179,19 @@ button:disabled{opacity:.5}
       <select id="limite"><option>15</option><option>25</option><option>40</option></select>
       <label for="fondo">Fondo</label>
       <select id="fondo"><option value="light">Blanco</option><option value="dark">Oscuro</option><option value="auto">Como el sistema</option></select></div>
-    <div class="filtro"><h3>Filtro de fiabilidad</h3>
+    <div class="filtro"><h3>Filtros</h3>
       <div class="opt"><label for="rigor">Rigor mínimo (MBFC)</label>
       <select id="rigor"><option value="0">Cualquiera</option><option value="2">Mixto o más</option><option value="3">Mayormente fiable o más</option><option value="4">Alto o más</option><option value="5">Muy alto</option></select></div>
       <div class="opt"><label for="confmin">Si no tiene rigor MBFC, confianza del público mínima</label>
       <select id="confmin"><option value="0">Cualquiera</option><option value="40">40 % o más</option><option value="45">45 % o más</option><option value="50">50 % o más</option></select></div>
       <label class="chk"><input type="checkbox" id="sinval"> Incluir medios sin ninguna valoración</label>
-      <p class="note">Al cambiar el filtro se desmarcan los medios que no llegan. Si luego lo aflojas, se vuelven a marcar los que había desmarcado el filtro; los que quitaste tú siguen quitados.</p></div>
+      <div class="opt idiomas"><span>Idiomas</span>
+        <label class="chk"><input type="checkbox" data-lang="es"> Español</label>
+        <label class="chk"><input type="checkbox" data-lang="ca"> Català</label>
+        <label class="chk"><input type="checkbox" data-lang="en"> English</label>
+        <label class="chk"><input type="checkbox" data-lang="fr"> Français</label>
+        <label class="chk"><input type="checkbox" data-lang="it"> Italiano</label></div>
+      <p class="note">Al cambiar el filtro se desmarcan los medios que no llegan o están en un idioma que no quieres. Si luego lo aflojas, se vuelven a marcar los que había desmarcado el filtro; los que quitaste tú siguen quitados.</p></div>
     <div id="grupos"></div>
     <form id="nuevo" class="grp">
       <h3>Añadir un medio</h3>
@@ -232,6 +240,9 @@ button:disabled{opacity:.5}
     <h3>Secciones</h3>
     <p>Se deducen de la dirección de cada noticia (por ejemplo, <i>/deportes/</i> o <i>/economia/</i>) y de las categorías del RSS. Los medios de Baleares van a Baleares, salvo deportes y opinión. Las noticias que llegan "vía Google Noticias" no traen esa información y suelen acabar en España.</p>
 
+    <h3>Idioma y traducción</h3>
+    <p>Cada medio tiene su idioma (se ve con una etiqueta como EN o CA). En Mis medios puedes desmarcar los idiomas que no quieras y la app quita esos medios de tu lista. En las noticias en otro idioma, el botón <b>Leer traducida</b> abre la noticia del medio traducida al español con Google Traductor.</p>
+
     <h3>Filtro de fiabilidad</h3>
     <p>En Mis medios eliges un nivel mínimo y la app marca o desmarca los medios de tu lista:</p>
     <ul>
@@ -251,7 +262,7 @@ button:disabled{opacity:.5}
   <div class="db"><div class="img" id="rdimg"></div><h2 id="rdt"></h2><div class="meta" id="rdmeta"></div><p id="rdp"></p>
   <div id="rdrate"></div><div id="rdcont" class="cont"></div><p class="note"><button class="lnk" data-ayuda>Cómo se calcula esto</button></p>
   <p class="note">Aquí solo ves la entradilla que el propio medio publica en su RSS. La noticia se lee en su web, con su publicidad o su suscripción.</p>
-  <div class="acts"><button class="btn primary" id="rdlink">Leer en el medio</button><button class="btn" data-close>Volver</button></div></div>
+  <div class="acts"><button class="btn primary" id="rdlink">Leer en el medio</button><button class="btn" id="rdtrad" hidden>Leer traducida al español</button><button class="btn" data-close>Volver</button></div></div>
 </dialog>
 
 <script src="medios.js"></script>
@@ -281,6 +292,9 @@ if(!LS.get('lp-v2',false)){['bbc','guardian','nyt','lemonde','corriere','reuters
 if(!LS.get('lp-v3',false)){activos.add('eldiariobal');LS.set('lp-medios',[...activos]);LS.set('lp-v3',true)}
 let leidos=new Set(LS.get('lp-leidos',[]));
 let lect=LS.get('lp-lect',{});
+let idiomas=new Set(LS.get('lp-idiomas',['es','ca','en','fr','it']));
+const idioma=m=>LANG[m.id]||'es';
+const NOMBRE_IDIOMA={es:'español',ca:'catalán',en:'inglés',fr:'francés',it:'italiano'};
 let rigor=+LS.get('lp-rigor',0),confMin=+LS.get('lp-confmin',0),sinVal=LS.get('lp-sinval',true),quitados=new Set(LS.get('lp-quitados',[]));
 let orden=LS.get('lp-orden','mix'),limite=LS.get('lp-limite',25),fondo=LS.get('lp-fondo','light');
 let estado=LS.get('lp-estado',{}); // id -> {ok, n, err}
@@ -449,6 +463,7 @@ function valoracion(m){
    ${confianza(m)}${m.nota&&m.b?`<span class="flag">${esc(m.nota)}</span>`:''}</div>`}
 // un medio se ve si está activo y pasa el filtro de rigor
 function pasaFiltro(m){
+  if(!idiomas.has(idioma(m)))return false;
   if(m.f)return !rigor||FACT[m.f][1]>=rigor;
   if(CONF[m.id]!=null)return !confMin||CONF[m.id]>=confMin;
   return sinVal;
@@ -485,7 +500,7 @@ function lista(){
   const f=Object.keys(cola);const out=[];while(out.length<resto.length)f.forEach(k=>{if(cola[k].length)out.push(cola[k].shift())});
   return cab.concat(out).slice(0,+limite);
 }
-const meta=n=>{const c=contraste(versiones(n));return `<div class="meta"><span class="src">${esc(M[n.src].n)}</span><span>${esc(secNom(n.sec))}</span><time>${hace(n)}</time>${c.n>1?`<span class="cov">En ${c.n} medios</span>`:''}</div>`};
+const meta=n=>{const c=contraste(versiones(n));return `<div class="meta"><span class="src">${esc(M[n.src].n)}</span><span>${esc(secNom(n.sec))}</span><time>${hace(n)}</time>${c.n>1?`<span class="cov">En ${c.n} medios</span>`:''}${idioma(M[n.src])!=='es'?`<span class="lg">${idioma(M[n.src]).toUpperCase()}</span>`:''}</div>`};
 const art=(n,h,p,img)=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}" tabindex="0">${img?imagen(n):''}${meta(n)}<${h}>${esc(n.t)}</${h}>${p&&n.p?`<p>${esc(n.p)}</p>`:''}</article>`;
 function masLeidos(){
   const top=Object.entries(lect).filter(([k])=>M[k]).sort((a,b)=>b[1]-a[1]).slice(0,3);
@@ -508,12 +523,12 @@ function pintar(){
   <section class="end"><div><h4>Ya estás al día</h4><p>${l.length} noticias de ${new Set(l.map(n=>n.src)).size} medios. No hay más portada: hasta la próxima edición.</p><button class="btn" id="arriba">Volver arriba</button></div>
   <div><h4>Tus medios más leídos</h4>${masLeidos()}</div></section>`;
 }
-function estadoMedio(m){if(quitados.has(m.id))return `<span class="st">Desmarcado por el filtro de fiabilidad</span>`;const e=estado[m.id];if(!e)return '';return e.ok?`<span class="st ok">${e.n} noticias${e.inter?` (${e.inter} de Internacional)`:''}${e.via==='google'?' · vía Google Noticias':''}</span>`:`<span class="st err">No carga: ${esc(e.err)}</span>`}
+function estadoMedio(m){if(quitados.has(m.id))return `<span class="st">Desmarcado por ${idiomas.has(idioma(m))?'el filtro de fiabilidad':'el filtro de idioma'}</span>`;const e=estado[m.id];if(!e)return '';return e.ok?`<span class="st ok">${e.n} noticias${e.inter?` (${e.inter} de Internacional)`:''}${e.via==='google'?' · vía Google Noticias':''}</span>`:`<span class="st err">No carga: ${esc(e.err)}</span>`}
 function grupos(){
   $('#grupos').innerHTML=GRUPOS.map(g=>{const on=g.medios.every(x=>activos.has(x[0]));
     return `<div class="grp"><header><h3>${esc(g.nombre)}</h3><button data-grp="${g.id}">${on?'Quitar todos':'Activar todos'}</button></header>${g.medios.map(x=>{const m=M[x[0]];
       return `<div class="row"><button class="sw" data-m="${m.id}" aria-pressed="${activos.has(m.id)}" aria-label="Mostrar ${esc(m.n)}"></button>
-      <div class="nm"><b>${esc(m.n)}</b><small>${esc(m.b?m.web:(m.nota||m.web))}</small>${estadoMedio(m)}<button class="lnk" data-rss="${m.id}">Editar RSS</button></div>${valoracion(m)}</div>`}).join('')}</div>`}).join('');
+      <div class="nm"><b>${esc(m.n)}${idioma(m)!=='es'?` <span class="lg">${idioma(m).toUpperCase()}</span>`:''}</b><small>${esc(m.b?m.web:(m.nota||m.web))}</small>${estadoMedio(m)}<button class="lnk" data-rss="${m.id}">Editar RSS</button></div>${valoracion(m)}</div>`}).join('')}</div>`}).join('');
 }
 function guardarActivos(){LS.set('lp-medios',[...activos]);pintar();grupos()}
 
@@ -525,7 +540,7 @@ function leer(id){const n=noticias[id];if(!n)return;const m=M[n.src];actual=n;
   leidos.add(n.link);LS.set('lp-leidos',[...leidos].slice(-600));lect[n.src]=(lect[n.src]||0)+1;LS.set('lp-lect',lect);
   $('#rdsrc').textContent=m.n;$('#rdt').textContent=n.t;$('#rdp').textContent=n.p;$('#rdimg').innerHTML=n.img?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer">`:'';$('#rdimg').hidden=!n.img;
   $('#rdmeta').innerHTML=`<span>${esc(secNom(n.sec))}</span><time>${hace(n)}</time>`;$('#rdrate').innerHTML=valoracion(m);
-  $('#rdlink').textContent='Leer en '+m.n;
+  $('#rdlink').textContent='Leer en '+m.n;$('#rdtrad').hidden=idioma(m)==='es';$('#rdtrad').textContent=`Leer traducida del ${NOMBRE_IDIOMA[idioma(m)]}`;
   const vs=versiones(n),c=contraste(vs),L=[...c.lados].map(x=>LADO[x]);
   const resumen=c.n<2?'Solo la publica este medio de los que tienes activos. Conviene esperar a que otros la confirmen.'
     :L.length>=2?`La cuentan ${c.n} medios de ${L.join(', ').replace(/, ([^,]*)$/,' y $1')}.`
@@ -543,6 +558,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='arriba')window.scrollTo({top:0,behavior:'smooth'});
   else if(t.id==='act')actualizar();
   else if(t.id==='rdlink'&&actual)abrirWeb(actual.link);
+  else if(t.id==='rdtrad'&&actual)abrirWeb(`https://translate.google.com/translate?sl=auto&tl=es&u=${encodeURIComponent(actual.link)}`);
   else if(t.dataset.web)abrirWeb(t.dataset.web);
   else if(t.dataset.sec){sec=t.dataset.sec;pintar();window.scrollTo(0,0)}
   else if(t.dataset.m){const k=t.dataset.m,nuevo=!activos.has(k);quitados.delete(k);LS.set('lp-quitados',[...quitados]);nuevo?activos.add(k):activos.delete(k);guardarActivos();if(nuevo&&!noticias.some(n=>n.src===k))unMedio(k)}
@@ -575,6 +591,7 @@ $('#limite').addEventListener('change',e=>{limite=+e.target.value;LS.set('lp-lim
 $('#rigor').value=String(rigor);$('#confmin').value=String(confMin);$('#sinval').checked=sinVal;
 $('#rigor').addEventListener('change',e=>{rigor=+e.target.value;LS.set('lp-rigor',rigor);aplicarFiltro()});
 $('#confmin').addEventListener('change',e=>{confMin=+e.target.value;LS.set('lp-confmin',confMin);aplicarFiltro()});
+document.querySelectorAll('[data-lang]').forEach(c=>{c.checked=idiomas.has(c.dataset.lang);c.addEventListener('change',()=>{c.checked?idiomas.add(c.dataset.lang):idiomas.delete(c.dataset.lang);LS.set('lp-idiomas',[...idiomas]);aplicarFiltro()})});
 $('#sinval').addEventListener('change',e=>{sinVal=e.target.checked;LS.set('lp-sinval',sinVal);aplicarFiltro()});
 $('#fondo').addEventListener('change',e=>{fondo=e.target.value;LS.set('lp-fondo',fondo);aplicarFondo()});
 

@@ -82,4 +82,6 @@ var INTER={
 };
 // Confianza del público en cada marca (% que se fía), Digital News Report España 2026 (Univ. de Navarra / Reuters Institute)
 var CONF={rtve:52,ser:51,elpais:49,elmundo:47,abc:45,eldiario:42,'20min':41,confi:39,okdiario:35};
+// Idioma de cada medio (los que no aparecen, español)
+var LANG={ara:'ca',dbal:'ca',ib3:'ca',bbc:'en',guardian:'en',nyt:'en',reuters:'en',mdb:'en',archdaily:'en',lemonde:'fr',corriere:'it'};
 if(typeof module!=='undefined')module.exports={GRUPOS,INTER};
