@@ -84,4 +84,6 @@ var INTER={
 var CONF={rtve:52,ser:51,elpais:49,elmundo:47,abc:45,eldiario:42,'20min':41,confi:39,okdiario:35};
 // Idioma de cada medio (los que no aparecen, español)
 var LANG={ara:'ca',dbal:'ca',ib3:'ca',bbc:'en',guardian:'en',nyt:'en',reuters:'en',mdb:'en',archdaily:'en',lemonde:'fr',corriere:'it'};
+// Fecha de la última revisión de MBFC que hemos podido comprobar
+var MBFC_FECHA={elpais:'enero de 2025',eldiario:'enero de 2025',abc:'diciembre de 2024',vanguardia:'febrero de 2026',eldebate:'septiembre de 2026'};
 if(typeof module!=='undefined')module.exports={GRUPOS,INTER};

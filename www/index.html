@@ -151,6 +151,17 @@ button:disabled{opacity:.5}
 .filtro{border-top:1px solid var(--rule);margin-top:6px;padding-top:4px}.filtro h3{font-size:20px;margin:10px 0 0}
 .lg{display:inline-block;font:600 11px/1 Inter,sans-serif;border:1px solid var(--soft);color:var(--soft);border-radius:4px;padding:3px 4px;vertical-align:middle}
 .idiomas{gap:4px 14px}.idiomas>span{width:100%}
+.op{background:var(--ink);color:var(--bg);font-weight:600;font-size:12px;padding:1px 7px;border-radius:3px;white-space:nowrap}
+article.opi h2,article.opi h3{font-style:italic;font-weight:600}
+.agt{font-size:12px;border:1px dashed var(--soft);border-radius:3px;padding:0 5px;white-space:nowrap}
+.fuente{font-size:11px;color:var(--soft)}.fuente .lnk{font-size:11px;min-height:24px;padding:0}
+.excl{border-top:3px double var(--ink);padding:18px 0}.excl h4{font:700 24px/1.1 Newsreader,Georgia,serif;margin:0 0 4px}
+.exg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:10px}.exg h3{font-size:18px}
+@media(max-width:860px){.exg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.exg{grid-template-columns:minmax(0,1fr)}}
+.dieta{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:6px 0}
+.dL{background:#b2182b}.dLC{background:#ef8a62}.dC{background:#999}.dRC{background:#67a9cf}.dR{background:#2166ac}.dX{background:var(--rule)}
+.dl{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.dl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.h4b{margin-top:18px!important}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
@@ -192,6 +203,7 @@ button:disabled{opacity:.5}
         <label class="chk"><input type="checkbox" data-lang="fr"> Français</label>
         <label class="chk"><input type="checkbox" data-lang="it"> Italiano</label></div>
       <p class="note">Al cambiar el filtro se desmarcan los medios que no llegan o están en un idioma que no quieres. Si luego lo aflojas, se vuelven a marcar los que había desmarcado el filtro; los que quitaste tú siguen quitados.</p></div>
+    <div class="grp"><h3>Tu dieta informativa</h3><div id="dietaDlg"></div></div>
     <div id="grupos"></div>
     <form id="nuevo" class="grp">
       <h3>Añadir un medio</h3>
@@ -215,6 +227,7 @@ button:disabled{opacity:.5}
       <li><b>Centroizquierda / centroderecha</b>: de 2 a 4,9 hacia cada lado.</li>
       <li><b>Izquierda / derecha</b>: de 5 a 10.</li>
     </ul>
+    <p>Debajo de cada valoración se indica la fecha de la revisión de MBFC cuando la conocemos y un enlace a su ficha, porque algunas tienen años. El contraste habla de "mínimo sesgo", no de "centro": MBFC no mide si un medio es de centro, sino si apenas muestra sesgo.</p>
     <p>El punto relleno es la puntuación exacta de MBFC. El punto hueco aparece cuando MBFC solo publica la categoría: se coloca en el centro de esa franja.</p>
 
     <h3>Rigor factual</h3>
@@ -224,7 +237,7 @@ button:disabled{opacity:.5}
 
     <h3>Confianza del público</h3>
     <div class="ej"><div class="pct"><i style="width:49%"></i></div></div>
-    <p>Porcentaje de encuestados que dice fiarse de cada marca, según el <b>Digital News Report España 2026</b> (Universidad de Navarra y Reuters Institute de Oxford). Mide la confianza de la gente, no la veracidad, y depende mucho de la ideología de quien responde. Solo existe para las marcas que incluye el informe.</p>
+    <p>Porcentaje de encuestados que dice fiarse de cada marca, según el <b>Digital News Report España 2026</b> (Universidad de Navarra y Reuters Institute de Oxford). Mide la confianza de la gente, no la veracidad, y depende mucho de la ideología de quien responde. El propio informe advierte que su clasificación no es un ranking de credibilidad de los medios. Solo existe para las marcas que incluye.</p>
 
     <h3>"Sin valoración"</h3>
     <p>Ninguna de esas fuentes ha valorado el medio. Pasa con los de Baleares, los temáticos y algunos nacionales. No significa que sea poco fiable: solo que no hay un dato publicado. La app no se inventa notas.</p>
@@ -234,8 +247,18 @@ button:disabled{opacity:.5}
     <p>La app compara los titulares y entradillas de las últimas 36 horas. Si dos noticias de medios distintos comparten bastantes palabras clave, las trata como la misma historia. Al abrir una noticia, el apartado <b>Contraste</b> te dice qué medios la cuentan y de qué lado son, y te enseña sus titulares para comparar enfoques.</p>
     <p>Que muchos medios cuenten algo no lo hace cierto: a menudo todos repiten el mismo teletipo de una agencia. Sirve para ver la importancia de una historia y cómo la enfoca cada uno.</p>
 
+    <h3>Opinión y agencias</h3>
+    <p>Las columnas, editoriales y análisis llevan la etiqueta negra <b>Opinión</b> y el titular en cursiva, para no confundirlos con información. Se detectan por la dirección de la noticia, sus categorías o el inicio del titular.</p>
+    <p>Si la firma o la entradilla indican que la noticia sale de una agencia (EFE, Europa Press, Reuters, AFP…), aparece "Con EFE" o similar. En el contraste, todas las copias de una misma nota de agencia cuentan como <b>una sola fuente</b>: "En 6 medios · 3 fuentes" quiere decir que varios medios repiten la misma nota.</p>
+
+    <h3>Solo en…</h3>
+    <p>Debajo de la portada principal se reservan hasta cuatro piezas que, en las últimas 24 horas, solo publica un medio de los que sigues: posible información propia o exclusivas, que el orden por importancia tendería a hundir. Se priorizan las que el medio marca como exclusiva o investigación.</p>
+
+    <h3>Tu dieta informativa</h3>
+    <p>Al final de la portada y en Mis medios verás cómo se reparten tus medios activos según su sesgo en MBFC. Es un espejo, no una recomendación: sirve para notar si sin querer solo lees un lado.</p>
+
     <h3>Qué abre la portada</h3>
-    <p>Con el orden <b>Por importancia</b>, cada historia suma un punto por cada medio distinto que la publica, y pierde peso a medida que pasan las horas. Deportes y opinión cuentan menos. Las diez primeras van por importancia; el resto se intercala por medios para que ninguno acapare la página.</p>
+    <p>Con el orden <b>Por importancia</b>, cada historia suma un punto por cada fuente independiente que la publica (las copias de una misma nota de agencia cuentan como una), y pierde peso a medida que pasan las horas. Deportes y opinión cuentan menos. Las diez primeras van por importancia; el resto se intercala por medios para que ninguno acapare la página.</p>
 
     <h3>Secciones</h3>
     <p>Se deducen de la dirección de cada noticia (por ejemplo, <i>/deportes/</i> o <i>/economia/</i>) y de las categorías del RSS. Los medios de Baleares van a Baleares, salvo deportes y opinión. Las noticias que llegan "vía Google Noticias" no traen esa información y suelen acabar en España.</p>
@@ -268,12 +291,12 @@ button:disabled{opacity:.5}
 <script src="medios.js"></script>
 <script>
 {
-if(typeof CONF==='undefined')window.CONF={};if(typeof LANG==='undefined')window.LANG={};if(typeof INTER==='undefined')window.INTER={};
+if(typeof CONF==='undefined')window.CONF={};if(typeof MBFC_FECHA==='undefined')window.MBFC_FECHA={};if(typeof LANG==='undefined')window.LANG={};if(typeof INTER==='undefined')window.INTER={};
 const BIAS={L:['Izquierda',-7.5],LC:['Centroizquierda',-3.5],C:['Mínimo sesgo',0],RC:['Centroderecha',3.5],R:['Derecha',7.5]};
 const FACT={VH:['Muy alto',5],H:['Alto',4],MF:['Mayormente fiable',3],M:['Mixto',2],L:['Bajo',1]};
 const SECS=[['todo','Portada'],['espana','España'],['internacional','Internacional'],['baleares','Baleares'],['economia','Economía'],['sociedad','Sociedad'],['opinion','Opinión'],['cultura','Cultura'],['deportes','Deportes'],['ciencia','Ciencia y Tecnología']];
 const TEMA={'tecnología':'ciencia','ciencia':'ciencia','cultura':'cultura','música':'cultura','arquitectura':'cultura'};
-const INICIALES=['elpais','elmundo','eldiario','abc','vanguardia','20min','confi','rtve','eldiariobal','dm','uh','ara','ib3','md','dbal','bbcmundo','france24','dw','xataka','genbeta','cultural','mondo','archdaily'];
+const INICIALES=['elpais','elmundo','eldiario','abc','vanguardia','elespanol','20min','confi','rtve','eldiariobal','dm','uh','ara','ib3','md','dbal','bbcmundo','france24','dw','xataka','genbeta','cultural','mondo','archdaily'];
 
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const M={};
@@ -339,6 +362,13 @@ function seccion(m,cats,link){
   if(m.grp==='int')return ['opinion','deportes','economia','cultura','ciencia'].includes(sec)?sec:'internacional';
   return sec||'espana';
 }
+// Notas de agencia: el propio medio es una agencia, o la firma/entradilla la cita
+const AGENCIAS=[['EFE',/\bEFE\b/],['Europa Press',/europa press/i],['Reuters',/\breuters\b/i],['AFP',/\bAFP\b/],['Servimedia',/servimedia/i],['Agencias',/^agencias$|\(agencias\)/i]];
+function agencia(m,autor,p,t){
+  if(m.id==='efe')return 'EFE';if(m.id==='europapress'||m.id==='epbal')return 'Europa Press';if(m.id==='reuters')return 'Reuters';
+  const txt=autor+' | '+p.slice(0,160)+' | '+(t.match(/\((EFE|AFP)\)/)||[''])[0];
+  const a=AGENCIAS.find(x=>x[1].test(txt));return a?a[0]:null;
+}
 function parsear(xml,m,forzada){
   const doc=new DOMParser().parseFromString(xml,'text/xml');
   if(doc.getElementsByTagName('parsererror').length)throw new Error('El RSS no se puede leer');
@@ -359,7 +389,12 @@ function parsear(xml,m,forzada){
     const cats=[...it.getElementsByTagName('category')].map(c=>c.textContent||c.getAttribute('term')||'').join(' ');
     let p=quitarHtml(descHtml)||quitarHtml(contHtml);if(p.length>280)p=p.slice(0,277).replace(/\s\S*$/,'')+'…';
     const t=quitarHtml(txt(it,'title'));
-    return {src:m.id,t,p,link:(link||'').trim(),img:img&&/^https?:/.test(img)?img.replace(/^http:/,'https:'):null,t0:isNaN(t0)?null:t0,sec:forzada||seccion(m,cats,link||'')};
+    const autor=quitarHtml(txt(it,'dc:creator','author'));
+    const ag=agencia(m,autor,p,t);
+    let sec2=forzada||seccion(m,cats,link||'');
+    if(!forzada&&/^(opini[oó]n|tribuna|editorial|columna|an[aá]lisis)\b|\|\s*opini[oó]n/i.test(t))sec2='opinion';
+    const excl=/exclusiv|en exclusiva|investigaci[oó]n/i.test(t+' '+cats);
+    return {src:m.id,t,p,ag,excl,link:(link||'').trim(),img:img&&/^https?:/.test(img)?img.replace(/^http:/,'https:'):null,t0:isNaN(t0)?null:t0,sec:sec2};
   }).filter(n=>n.t&&n.link&&(!n.t0||n.t0>limite48));
 }
 function conTiempo(p,ms){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('Sin respuesta')),ms))])}
@@ -461,14 +496,14 @@ document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.d
 
 // ---------- Valoraciones y contraste ----------
 function confianza(m){const c=CONF[m.id];if(c==null)return '';
-  return `<div class="rl"><span>Confianza del público</span><b>${c}%</b></div><div class="pct"><i style="width:${c}%"></i></div>`}
+  return `<div class="rl"><span>Confianza del público (DNR 2026)</span><b>${c}%</b></div><div class="pct"><i style="width:${c}%"></i></div>`}
 function valoracion(m){
   if(!m.b){const c=confianza(m);return c?`<div class="rate"><span class="na">Sin valoración oficial de rigor</span>${c}</div>`:`<span class="na">Sin valoración</span>`}
   const [bl,mid]=BIAS[m.b],pos=m.bn!=null?m.bn:mid,[fl,fn]=FACT[m.f];
   return `<div class="rate"><div class="rl"><span>Sesgo</span><b>${bl}${m.bn!=null?` (${m.bn>0?'+':''}${m.bn})`:''}</b></div>
    <div class="track"><span class="dot${m.bn!=null?'':' aprox'}" style="left:${50+pos*5}%"></span></div><div class="ends"><span>Izq.</span><span>Der.</span></div>
    <div class="rl"><span>Rigor factual</span><b>${fl}</b></div><div class="seg">${[1,2,3,4,5].map(i=>`<i class="${i<=fn?'on':''}"></i>`).join('')}</div>
-   ${confianza(m)}${m.nota&&m.b?`<span class="flag">${esc(m.nota)}</span>`:''}</div>`}
+   ${confianza(m)}${m.nota&&m.b?`<span class="flag">${esc(m.nota)}</span>`:''}<span class="fuente">MBFC${MBFC_FECHA[m.id]?`, revisión de ${MBFC_FECHA[m.id]}`:''} · <button class="lnk" data-web="https://mediabiasfactcheck.com/?s=${encodeURIComponent(m.n.replace(/ (en español|Illes Balears|Baleares)$/,''))}">ver ficha</button></span></div>`}
 // un medio se ve si está activo y pasa el filtro de rigor
 function pasaFiltro(m){
   if(!idiomas.has(idioma(m)))return false;
@@ -487,12 +522,15 @@ function aplicarFiltro(){
 const visible=k=>activos.has(k)&&!!M[k];
 const versiones=n=>noticias.filter(x=>x.h===n.h&&visible(x.src));
 const lado=m=>!m.b?null:(m.b==='L'||m.b==='LC')?'izq':(m.b==='C'?'cen':'der');
-const LADO={izq:'izquierda',cen:'centro',der:'derecha'};
-function contraste(vs){const meds=[...new Set(vs.map(v=>v.src))].map(k=>M[k]);return {n:meds.length,meds,lados:new Set(meds.map(lado).filter(Boolean)),sin:meds.filter(m=>!m.b).length}}
+const LADO={izq:'izquierda',cen:'mínimo sesgo',der:'derecha'};
+// fuentes independientes: las copias de una misma agencia cuentan como una sola
+function fuentes(vs){const f=new Set();const porSrc={};vs.forEach(v=>{const x=porSrc[v.src];if(!x||(x.ag&&!v.ag))porSrc[v.src]=v});Object.values(porSrc).forEach(v=>f.add(v.ag?'ag:'+v.ag:'m:'+v.src));return f}
+function contraste(vs){const meds=[...new Set(vs.map(v=>v.src))].map(k=>M[k]);const ags={};vs.forEach(v=>{if(v.ag)(ags[v.ag]=ags[v.ag]||new Set()).add(v.src)});
+  return {n:meds.length,meds,lados:new Set(meds.map(lado).filter(Boolean)),sin:meds.filter(m=>!m.b).length,indep:fuentes(vs).size,ags}}
 
 // ---------- Portada ----------
 // Relevancia: cuántos medios distintos cuentan la historia, con prioridad a lo reciente
-function relevancia(n){const c=new Set(versiones(n).map(v=>v.src)).size;const h=(Date.now()-(n.t0||Date.now()))/3600e3;
+function relevancia(n){const c=fuentes(versiones(n)).size;const h=(Date.now()-(n.t0||Date.now()))/3600e3;
   let r=c/(1+h/6);if(n.sec==='deportes')r*=0.4;if(n.sec==='opinion')r*=0.3;return r}
 function lista(){
   let l=noticias.filter(n=>visible(n.src)&&(sec==='todo'||n.sec===sec));
@@ -508,8 +546,20 @@ function lista(){
   const f=Object.keys(cola);const out=[];while(out.length<resto.length)f.forEach(k=>{if(cola[k].length)out.push(cola[k].shift())});
   return cab.concat(out).slice(0,+limite);
 }
-const meta=n=>{const c=contraste(versiones(n));return `<div class="meta"><span class="src">${esc(M[n.src].n)}</span><span>${esc(secNom(n.sec))}</span><time>${hace(n)}</time>${c.n>1?`<span class="cov">En ${c.n} medios</span>`:''}${idioma(M[n.src])!=='es'?`<span class="lg">${idioma(M[n.src]).toUpperCase()}</span>`:''}</div>`};
-const art=(n,h,p,img)=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}" tabindex="0">${img?imagen(n):''}${meta(n)}<${h}>${esc(n.t)}</${h}>${p&&n.p?`<p>${esc(n.p)}</p>`:''}</article>`;
+const meta=n=>{const c=contraste(versiones(n));return `<div class="meta">${n.sec==='opinion'?'<span class="op">Opinión</span>':''}<span class="src">${esc(M[n.src].n)}</span>${n.sec==='opinion'?'':`<span>${esc(secNom(n.sec))}</span>`}${n.ag&&n.ag!==M[n.src].n&&!['efe','europapress','epbal','reuters'].includes(n.src)?`<span class="agt">Con ${esc(n.ag)}</span>`:''}<time>${hace(n)}</time>${c.n>1?`<span class="cov">En ${c.n} medios${c.indep<c.n?` · ${c.indep} ${c.indep===1?'fuente':'fuentes'}`:''}</span>`:''}${idioma(M[n.src])!=='es'?`<span class="lg">${idioma(M[n.src]).toUpperCase()}</span>`:''}</div>`};
+const art=(n,h,p,img)=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}${n.sec==='opinion'?' opi':''}" tabindex="0">${img?imagen(n):''}${meta(n)}<${h}>${esc(n.t)}</${h}>${p&&n.p?`<p>${esc(n.p)}</p>`:''}</article>`;
+// noticias que solo publica un medio, no de agencia ni opinión ni deportes, de las últimas 24 h
+function exclusivas(ya){const usados=new Set(ya.map(n=>n.h));const lim=Date.now()-24*3600e3;
+  const c=noticias.filter(n=>visible(n.src)&&!usados.has(n.h)&&!n.ag&&!['opinion','deportes'].includes(n.sec)&&M[n.src].grp!=='tem'&&(!n.t0||n.t0>lim)&&new Set(versiones(n).map(v=>v.src)).size===1);
+  c.sort((a,b)=>(b.excl-a.excl)||((b.t0||0)-(a.t0||0)));const out=[],med=new Set();
+  for(const n of c){if(med.has(n.src))continue;med.add(n.src);out.push(n);if(out.length===4)break}return out}
+// reparto de los medios activos por sesgo
+function dieta(){const cat={L:0,LC:0,C:0,RC:0,R:0,X:0};[...activos].forEach(k=>{const m=M[k];if(m)cat[m.b||'X']++});
+  const tot=Object.values(cat).reduce((a,b)=>a+b,0)||1;const N={L:'Izquierda',LC:'Centroizquierda',C:'Mínimo sesgo',RC:'Centroderecha',R:'Derecha',X:'Sin valoración'};
+  const val=cat.L+cat.LC+cat.C+cat.RC+cat.R;const izq=cat.L+cat.LC,der=cat.R+cat.RC;
+  const aviso=val<3?'':izq>der*2&&izq-der>=2?'Tus medios valorados se inclinan claramente a la izquierda.':der>izq*2&&der-izq>=2?'Tus medios valorados se inclinan claramente a la derecha.':'Tus medios valorados están bastante repartidos.';
+  return `<div class="dieta">${['L','LC','C','RC','R','X'].filter(k=>cat[k]).map(k=>`<i class="d${k}" style="flex:${cat[k]}" title="${N[k]}: ${cat[k]}"></i>`).join('')}</div>
+   <ul class="dl">${['L','LC','C','RC','R','X'].filter(k=>cat[k]).map(k=>`<li><i class="d${k}"></i>${N[k]} <b>${cat[k]}</b></li>`).join('')}</ul><p class="note">${aviso} Según las categorías de MBFC.</p>`}
 function masLeidos(){
   const top=Object.entries(lect).filter(([k])=>M[k]).sort((a,b)=>b[1]-a[1]).slice(0,3);
   if(!top.length)return `<p>Cuando abras noticias, aquí verás qué medios lees más.</p>`;
@@ -525,14 +575,17 @@ function pintar(){
   const l=lista();
   if(!l.length){m.innerHTML=`<div class="empty"><h2>Nada por aquí</h2><p class="note">Ninguno de tus medios tiene noticias${q?' con esa búsqueda':' en esta sección'}.</p></div>`;return}
   const [a,...r]=l,side=r.slice(0,3),grid=r.slice(3,9),mas=r.slice(9);
+  const excl=sec==='todo'&&!q?exclusivas(l.slice(0,9)):[];
   m.innerHTML=`<section class="front"><div class="lead">${art(a,'h2',true,true)}</div><div class="side">${side.map((n,i)=>art(n,'h3',true,i===0)).join('')}</div></section>
   ${grid.length?`<section class="grid">${grid.map(n=>art(n,'h3',true,true)).join('')}</section>`:''}
+  ${excl.length?`<section class="excl"><h4>Solo en…</h4><p class="note">Información propia que, de momento, solo publica un medio de los que sigues.</p><div class="exg">${excl.map(n=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}" tabindex="0"><div class="meta"><span class="src">Solo en ${esc(M[n.src].n)}</span><time>${hace(n)}</time></div><h3>${esc(n.t)}</h3></article>`).join('')}</div></section>`:''}
   ${mas.length?`<section class="more"><h4>Más noticias</h4><ol>${mas.map(n=>`<li>${art(n,'h3',false,false)}</li>`).join('')}</ol></section>`:''}
   <section class="end"><div><h4>Ya estás al día</h4><p>${l.length} noticias de ${new Set(l.map(n=>n.src)).size} medios. No hay más portada: hasta la próxima edición.</p><button class="btn" id="arriba">Volver arriba</button></div>
-  <div><h4>Tus medios más leídos</h4>${masLeidos()}</div></section>`;
+  <div><h4>Tu dieta informativa</h4>${dieta()}<h4 class="h4b">Tus medios más leídos</h4>${masLeidos()}</div></section>`;
 }
 function estadoMedio(m){if(quitados.has(m.id))return `<span class="st">Desmarcado por ${idiomas.has(idioma(m))?'el filtro de fiabilidad':'el filtro de idioma'}</span>`;const e=estado[m.id];if(!e)return '';return e.ok?`<span class="st ok">${e.n} noticias${e.inter?` (${e.inter} de Internacional)`:''}${e.via==='google'?' · vía Google Noticias':''}</span>`:`<span class="st err">No carga: ${esc(e.err)}</span>`}
 function grupos(){
+  if($('#dietaDlg'))$('#dietaDlg').innerHTML=dieta();
   $('#grupos').innerHTML=GRUPOS.map(g=>{const on=g.medios.every(x=>activos.has(x[0]));
     return `<div class="grp"><header><h3>${esc(g.nombre)}</h3><button data-grp="${g.id}">${on?'Quitar todos':'Activar todos'}</button></header>${g.medios.map(x=>{const m=M[x[0]];
       return `<div class="row"><button class="sw" data-m="${m.id}" aria-pressed="${activos.has(m.id)}" aria-label="Mostrar ${esc(m.n)}"></button>
@@ -547,13 +600,14 @@ function abrirWeb(url){if(Cap.Browser&&Cap.Browser.open)Cap.Browser.open({url}).
 function leer(id){const n=noticias[id];if(!n)return;const m=M[n.src];actual=n;
   leidos.add(n.link);LS.set('lp-leidos',[...leidos].slice(-600));lect[n.src]=(lect[n.src]||0)+1;LS.set('lp-lect',lect);
   $('#rdsrc').textContent=m.n;$('#rdt').textContent=n.t;$('#rdp').textContent=n.p;$('#rdimg').innerHTML=n.img?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer">`:'';$('#rdimg').hidden=!n.img;
-  $('#rdmeta').innerHTML=`<span>${esc(secNom(n.sec))}</span><time>${hace(n)}</time>`;$('#rdrate').innerHTML=valoracion(m);
+  $('#rdmeta').innerHTML=`${n.sec==='opinion'?'<span class="op">Opinión</span>':`<span>${esc(secNom(n.sec))}</span>`}${n.ag?`<span class="agt">${M[n.src].n===n.ag||['efe','europapress','epbal','reuters'].includes(n.src)?'Agencia':'Con '+esc(n.ag)}</span>`:''}<time>${hace(n)}</time>`;$('#rdrate').innerHTML=valoracion(m);
   $('#rdlink').textContent='Leer en '+m.n;$('#rdtrad').hidden=idioma(m)==='es';$('#rdtrad').textContent=`Leer traducida del ${NOMBRE_IDIOMA[idioma(m)]}`;
   const vs=versiones(n),c=contraste(vs),L=[...c.lados].map(x=>LADO[x]);
-  const resumen=c.n<2?'Solo la publica este medio de los que tienes activos. Conviene esperar a que otros la confirmen.'
+  const agTxt=Object.entries(c.ags).map(([a,set])=>set.size>1||!(['efe','europapress','epbal','reuters'].some(k=>set.has(k)))?`${set.size} ${set.size===1?'parte':'parten'} de la nota de ${a}`:'').filter(Boolean).join('; ');
+  const resumen=c.n<2?(n.ag?`Solo la publica este medio de los que sigues, a partir de una nota de ${n.ag}.`:'Solo la cuenta este medio de los que sigues: puede ser información propia o una exclusiva. Fíjate en qué fuentes cita.')
     :L.length>=2?`La cuentan ${c.n} medios de ${L.join(', ').replace(/, ([^,]*)$/,' y $1')}.`
     :L.length===1?`La cuentan ${c.n} medios, pero todos los valorados son del mismo lado (${L[0]}).`:`La cuentan ${c.n} medios sin valoración de sesgo.`;
-  $('#rdcont').innerHTML=`<h4>Contraste</h4><p>${resumen}${c.sin&&L.length?` ${c.sin} sin valoración.`:''}</p>
+  $('#rdcont').innerHTML=`<h4>Contraste</h4><p>${resumen}${c.sin&&L.length?` ${c.sin} sin valoración.`:''}${agTxt?` Ojo: ${agTxt}, así que son ${c.indep} ${c.indep===1?'fuente independiente':'fuentes independientes'}, no ${c.n}.`:''}</p>
    ${c.n>1?`<div class="track wide">${c.meds.filter(x=>x.b).map(x=>`<span class="dot${x.bn!=null?'':' aprox'}" style="left:${50+(x.bn!=null?x.bn:BIAS[x.b][1])*5}%"></span>`).join('')}</div><div class="ends"><span>Izq.</span><span>Der.</span></div>
    <ul class="vers">${vs.filter(v=>v.id!==n.id).map(v=>`<li><button class="ver" data-id="${v.id}"><span class="src">${esc(M[v.src].n)}</span> <time>${hace(v)}</time><b>${esc(v.t)}</b></button></li>`).join('')}</ul>`:''}`;
   if(!$('#rd').open)abrir($('#rd'));$('#rd').scrollTop=0;pintar()}
