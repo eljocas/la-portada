@@ -22,7 +22,7 @@ PICTURE: la propia portada: abridor con foto grande, columna lateral y rejilla d
 COLOUR and TYPE: papel blanco, tinta casi negra, rojo de cabecera como único acento; Newsreader para titulares, Inter para firmas y controles.
 LAYOUT: cabecera, secciones, abridor 8/4, rejilla de tres, "Más noticias", cierre con "Tus medios más leídos".
 */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#141414,#ecebe7);--soft:light-dark(#5b5b5b,#a7a6a1);--rule:light-dark(#d9d7d2,#2f3236);--red:light-dark(#c8102e,#ff5a6e);--panel:light-dark(#f3f2ef,#1b1e22)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#141414,#ecebe7);--soft:light-dark(#5b5b5b,#a7a6a1);--rule:light-dark(#d9d7d2,#2f3236);--acc:light-dark(#1d4ed8,#8ab4ff);--panel:light-dark(#f3f2ef,#1b1e22)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 h1,h2,h3,h4{font-family:Newsreader,Georgia,serif}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
-button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,article:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,article:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 header.mast{border-bottom:3px double var(--ink);padding:18px 0 10px;text-align:center}
 .mtop{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--soft)}
 .mast h1{margin:6px 0 2px;font-size:clamp(40px,8vw,76px);line-height:1;font-weight:800;letter-spacing:-.02em}
@@ -39,11 +39,11 @@ header.mast{border-bottom:3px double var(--ink);padding:18px 0 10px;text-align:c
 .btn.primary{background:var(--ink);color:var(--bg)}
 nav.secs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);padding:6px 0;scrollbar-width:none}
 nav.secs button{flex:none;min-height:44px;padding:0 14px;border:0;background:none;font-size:15px;font-weight:500;border-bottom:3px solid transparent}
-nav.secs button[aria-pressed=true]{border-bottom-color:var(--red);font-weight:600}
+nav.secs button[aria-pressed=true]{border-bottom-color:var(--acc);font-weight:600}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;font-size:14px}
 .bar input{font-size:16px;min-height:44px;border:1px solid var(--rule);border-radius:999px;padding:0 16px;background:var(--bg);color:var(--ink);width:min(320px,100%)}
 .note{font-size:13px;color:var(--soft);margin:0}
-.src{color:var(--red);font-weight:600;font-size:13px}
+.src{color:var(--acc);font-weight:600;font-size:13px}
 .meta{font-size:13px;color:var(--soft);display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
 .meta time{white-space:nowrap}
 article{cursor:pointer}
@@ -99,14 +99,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .grp{padding:14px 0;border-bottom:1px solid var(--rule)}
 .grp header{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .grp h3{margin:0;font-size:20px}
-.grp header button{border:0;background:none;color:var(--red);font-weight:600;font-size:14px;min-height:44px;padding:0 6px}
+.grp header button{border:0;background:none;color:var(--acc);font-weight:600;font-size:14px;min-height:44px;padding:0 6px}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,190px) minmax(0,150px);gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
 .sw{width:48px;height:28px;border-radius:14px;border:1px solid var(--rule);background:var(--panel);position:relative;padding:0}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--soft);transition:left .15s}
 .sw[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}.sw[aria-pressed=true]::after{left:23px;background:var(--bg)}
 .sw{min-height:28px;margin:8px 0}
 .nm b{display:block;font-weight:600}.nm small{color:var(--soft);font-size:12px}
-.flag{color:var(--red);font-size:12px;font-weight:600}
+.flag{color:var(--acc);font-size:12px;font-weight:600}
 .df{position:sticky;bottom:0;background:var(--bg);padding:12px 22px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .opt{display:flex;align-items:center;gap:10px;font-size:14px;padding:8px 0;flex-wrap:wrap}
 .opt select{font-size:16px;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}
@@ -128,7 +128,7 @@ details summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
 @media(prefers-reduced-motion:no-preference){main{animation:in .4s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 .barr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.st{display:block;font-size:12px;margin-top:2px}.st.ok{color:var(--soft)}.st.err{color:var(--red)}
+.st{display:block;font-size:12px;margin-top:2px}.st.ok{color:var(--soft)}.st.err{color:var(--acc)}
 .lnk{border:0;background:none;padding:6px 0;min-height:32px;color:var(--soft);font-size:12px;text-decoration:underline}
 .frm{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.frm input{flex:1 1 180px;font-size:16px;min-height:44px;border:1px solid var(--rule);border-radius:8px;padding:0 12px;background:var(--bg);color:var(--ink)}
 #nuevo h3{margin:0 0 4px;font-size:20px}
@@ -147,7 +147,7 @@ button:disabled{opacity:.5}
 .guia .lead-in{font-size:17px;margin-top:10px}.guia .ej{max-width:260px;margin:8px 0 10px}
 .mio{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--soft)}
 .mio select{font-size:16px;min-height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 6px;max-width:170px}
-.seg.mia i.on{background:var(--red)}
+.seg.mia i.on{background:var(--acc)}
 .filtro{border-top:1px solid var(--rule);margin-top:6px;padding-top:4px}.filtro h3{font-size:20px;margin:10px 0 0}
 .lg{display:inline-block;font:600 11px/1 Inter,sans-serif;border:1px solid var(--soft);color:var(--soft);border-radius:4px;padding:3px 4px;vertical-align:middle}
 .idiomas{gap:4px 14px}.idiomas>span{width:100%}
@@ -306,6 +306,12 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 <script src="medios.js"></script>
 <script>
 {
+const VERSION='__VERSION__';
+(async()=>{if(VERSION.startsWith('__'))return;
+  const ver=async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
+    if(v&&v!==VERSION){const k='lp-recarga-'+v;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.reload()}}}catch(e){}};
+  ver();document.addEventListener('visibilitychange',()=>{if(!document.hidden)ver()});
+})();
 if(typeof CONF==='undefined')window.CONF={};if(typeof MBFC_FECHA==='undefined')window.MBFC_FECHA={};if(typeof LANG==='undefined')window.LANG={};if(typeof INTER==='undefined')window.INTER={};
 const BIAS={L:['Izquierda',-7.5],LC:['Centroizquierda',-3.5],C:['Mínimo sesgo',0],RC:['Centroderecha',3.5],R:['Derecha',7.5]};
 const FACT={VH:['Muy alto',5],H:['Alto',4],MF:['Mayormente fiable',3],M:['Mixto',2],L:['Bajo',1]};

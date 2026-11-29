@@ -32,6 +32,8 @@ jobs:
           mkdir -p site
           cp -r www/* site/
           sed -i "s#medios.js\"#medios.js?v=${GITHUB_SHA::7}\"#" site/index.html
+          sed -i "s#__VERSION__#${GITHUB_SHA::7}#" site/index.html
+          echo "${GITHUB_SHA::7}" > site/version.txt
           node scripts/descargar.cjs site/feeds
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
