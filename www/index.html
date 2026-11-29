@@ -169,10 +169,6 @@ article:hover .tit{text-decoration:underline;text-decoration-thickness:1px;text-
 .url a{color:var(--soft);word-break:break-all}
 .ver{display:block;text-decoration:none;color:inherit;padding:10px 0}
 dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
-.leer{display:block;margin:14px 0 12px;padding:14px 18px;background:var(--red);color:#fff;border-radius:10px;text-decoration:none;font-weight:600;font-size:18px;line-height:1.25}
-.leer small{display:block;font-weight:400;font-size:12px;opacity:.85;margin-top:3px;word-break:break-all}
-.leer:hover,.leer:focus-visible{filter:brightness(1.08)}
-#rdtrad{margin:0 0 12px}
 .mini{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
 .mbar{position:relative;width:34px;height:4px;border-radius:2px;background:var(--rule)}
 .mbar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--soft)}
@@ -183,6 +179,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 .cmp summary{cursor:pointer;color:var(--soft);font-size:13px;min-height:32px;display:flex;align-items:center;gap:6px;list-style:none}
 .cmp summary::-webkit-details-marker{display:none}.cmp summary::before{content:"▸";font-size:11px}.cmp[open] summary::before{content:"▾"}
 .cmp p{font-size:14px;color:var(--ink);margin:4px 0 8px}.cmp .vers{margin-top:6px}.cmp .ver b{font-size:16px}
+.trad{position:relative;z-index:2;display:inline-block;font-size:13px;color:var(--soft);margin-top:4px}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
@@ -304,17 +301,6 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
   </div>
 </dialog>
 
-<dialog id="rd" class="reader" aria-labelledby="rdt">
-  <div class="dh"><span class="src" id="rdsrc"></span><button class="btn" data-close>Cerrar</button></div>
-  <div class="db">
-  <h2 id="rdt"></h2><div class="meta" id="rdmeta"></div>
-  <a class="leer" id="rdlink" target="_blank" rel="noopener" href="#"><span id="rdlinkt">Leer la noticia</span><small id="rdurl"></small></a>
-  <button class="btn" id="rdtrad" hidden>Leer traducida al español</button>
-  <div class="img" id="rdimg"></div><p id="rdp"></p>
-  <p class="note">Esto es solo la entradilla que el propio medio publica en su RSS. La noticia completa se lee en su web, con su publicidad o su suscripción.</p>
-  <div id="rdrate"></div><div id="rdcont" class="cont"></div><p class="note"><button class="lnk" data-ayuda>Cómo se calcula esto</button></p>
-  </div>
-</dialog>
 
 <script src="medios.js"></script>
 <script>
@@ -593,10 +579,10 @@ function ficha(m){
   if(CONF[m.id]!=null)return `<span class="mini conf" title="Confianza del público (DNR 2026)">${CONF[m.id]}% conf.</span>`;
   return '';
 }
-const desplegable=n=>{const c=contraste(versiones(n));if(c.n<2)return '';
-  return `<details class="cmp"><summary>Cómo lo cuentan ${c.n} medios${c.indep<c.n?` · ${c.indep} ${c.indep===1?'fuente':'fuentes'}`:''}</summary>${textoContraste(n)}</details>`};
+const traducir=n=>idioma(M[n.src])==='es'?'':`<a class="trad" href="https://translate.google.com/translate?sl=auto&tl=es&u=${encodeURIComponent(n.link)}" target="_blank" rel="noopener" data-leer="${n.id}">Leer traducida del ${NOMBRE_IDIOMA[idioma(M[n.src])]}</a>`;
+const desplegable=n=>{const c=contraste(versiones(n));if(c.n<2)return traducir(n);
+  return `<details class="cmp"><summary>Cómo lo cuentan ${c.n} medios${c.indep<c.n?` · ${c.indep} ${c.indep===1?'fuente':'fuentes'}`:''}</summary>${textoContraste(n)}<button class="lnk" data-ayuda>Cómo se calcula esto</button></details>${traducir(n)}`};
 const enlace=n=>`<a class="tit" href="${esc(n.link)}" target="_blank" rel="noopener" data-leer="${n.id}">${esc(n.t)}</a>`;
-const botonDetalles=n=>{const c=contraste(versiones(n));return `<button class="det" data-detalle="${n.id}">${c.n>1?`Contraste · ${c.n} medios`:'Detalles y contraste'}</button>`};
 const art=(n,h,p,img)=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}${n.sec==='opinion'?' opi':''}">${img?imagen(n):''}${meta(n)}<${h}>${enlace(n)}</${h}>${p&&n.p?`<p>${esc(n.p)}</p>`:''}${desplegable(n)}</article>`;
 // noticias que solo publica un medio, no de agencia ni opinión ni deportes, de las últimas 24 h
 function exclusivas(ya){const usados=new Set(ya.map(n=>n.h));const lim=Date.now()-24*3600e3;
@@ -648,12 +634,6 @@ function abrir(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
 function cerrar(d){try{d.close()}catch(e){d.removeAttribute('open')}}
 function abrirWeb(url){if(Cap.Browser&&Cap.Browser.open)Cap.Browser.open({url}).catch(()=>{location.href=url});else window.open(url,'_blank')}
 function marcarLeida(n){if(!n)return;leidos.add(n.link);LS.set('lp-leidos',[...leidos].slice(-600));lect[n.src]=(lect[n.src]||0)+1;LS.set('lp-lect',lect)}
-function leer(id){const n=noticias[id];if(!n)return;const m=M[n.src];actual=n;
-  $('#rdsrc').textContent=m.n;$('#rdt').textContent=n.t;$('#rdp').textContent=n.p;$('#rdimg').innerHTML=n.img?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer">`:'';$('#rdimg').hidden=!n.img;
-  $('#rdmeta').innerHTML=`${n.sec==='opinion'?'<span class="op">Opinión</span>':`<span>${esc(secNom(n.sec))}</span>`}${n.ag?`<span class="agt">${M[n.src].n===n.ag||['efe','europapress','epbal','reuters'].includes(n.src)?'Agencia':'Con '+esc(n.ag)}</span>`:''}<time>${hace(n)}</time>`;$('#rdrate').innerHTML=valoracion(m);
-  $('#rdlinkt').textContent='Leer la noticia en '+m.n+' ↗';$('#rdlink').href=n.link;$('#rdlink').dataset.leer=n.id;$('#rdurl').textContent=n.link.replace(/^https?:\/\/(www\.)?/,'').slice(0,80);$('#rdtrad').hidden=idioma(m)==='es';$('#rdtrad').textContent=`Leer traducida del ${NOMBRE_IDIOMA[idioma(m)]}`;
-  $('#rdcont').innerHTML='<h4>Contraste</h4>'+textoContraste(n,true);
-  if(!$('#rd').open)abrir($('#rd'));$('#rd').scrollTop=0;pintar()}
 
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[data-leer]');
@@ -667,13 +647,11 @@ document.addEventListener('click',e=>{
   else if(t.dataset.close!==undefined)cerrar(t.closest('dialog'));
   else if(t.id==='arriba')window.scrollTo({top:0,behavior:'smooth'});
   else if(t.id==='act')actualizar();
-  else if(t.id==='rdtrad'&&actual)abrirWeb(`https://translate.google.com/translate?sl=auto&tl=es&u=${encodeURIComponent(actual.link)}`);
   else if(t.dataset.web)abrirWeb(t.dataset.web);
   else if(t.dataset.sec){sec=t.dataset.sec;pintar();window.scrollTo(0,0)}
   else if(t.dataset.m){const k=t.dataset.m,nuevo=!activos.has(k);quitados.delete(k);LS.set('lp-quitados',[...quitados]);nuevo?activos.add(k):activos.delete(k);guardarActivos();if(nuevo&&!noticias.some(n=>n.src===k))unMedio(k)}
   else if(t.dataset.grp){const g=GRUPOS.find(x=>x.id===t.dataset.grp),on=g.medios.every(x=>activos.has(x[0]));g.medios.forEach(x=>quitados.delete(x[0]));LS.set('lp-quitados',[...quitados]);g.medios.forEach(x=>on?activos.delete(x[0]):activos.add(x[0]));guardarActivos();if(!on)actualizar()}
   else if(t.dataset.rss){const m=M[t.dataset.rss];editarRss(m,t)}
-  else if(t.dataset.detalle!==undefined)leer(+t.dataset.detalle);
 });
 async function unMedio(k){const m=M[k];try{const l=await leerMedio(m);estado[k]={ok:true,n:l.length,u:m._u,via:m._via,inter:m._inter};noticias=agrupar([...noticias.filter(n=>n.src!==k),...l])}catch(e){estado[k]={ok:false,err:String(e.message||e).slice(0,80)}}
   LS.set('lp-estado',estado);LS.set('lp-cache',noticias.map(({id,...r})=>r));pintar();if($('#dlg').open)grupos()}
