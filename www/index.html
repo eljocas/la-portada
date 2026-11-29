@@ -435,7 +435,7 @@ function guardarActivos(){LS.set('lp-medios',[...activos]);pintar();grupos()}
 // ---------- Diálogos y enlaces ----------
 function abrir(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
 function cerrar(d){try{d.close()}catch(e){d.removeAttribute('open')}}
-function abrirWeb(url){if(Cap.Browser&&Cap.Browser.open)Cap.Browser.open({url}).catch(()=>{location.href=url});else window.open(url,'_blank')||(location.href=url)}
+function abrirWeb(url){if(Cap.Browser&&Cap.Browser.open)Cap.Browser.open({url}).catch(()=>{location.href=url});else window.open(url,'_blank')}
 function leer(id){const n=noticias[id];if(!n)return;const m=M[n.src];actual=n;
   leidos.add(n.link);LS.set('lp-leidos',[...leidos].slice(-600));lect[n.src]=(lect[n.src]||0)+1;LS.set('lp-lect',lect);
   $('#rdsrc').textContent=m.n;$('#rdt').textContent=n.t;$('#rdp').textContent=n.p;$('#rdimg').innerHTML=n.img?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer" data-sec="${n.sec}" data-id="${n.id}">`:dibujo(n.sec,n.id);
