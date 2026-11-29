@@ -301,7 +301,7 @@ aplicarFondo();
 
 // ---------- Lectura de RSS ----------
 const quitarHtml=h=>{if(!h)return '';const d=new DOMParser().parseFromString(h,'text/html');return (d.body.textContent||'').replace(/\s+/g,' ').trim()};
-const primeraImg=h=>{if(!h)return null;const m=h.match(/<img[^>]+src=["']([^"']+)["']/i);return m?m[1]:null};
+const primeraImg=h=>{if(!h)return null;const m=h.match(/<img[^>]+(?:data-src|src)=["']([^"']+)["']/i);return m?m[1].replace(/&amp;/g,'&'):null};
 const tag=(el,...ns)=>{for(const n of ns){const x=el.getElementsByTagName(n)[0];if(x)return x}return null};
 const txt=(el,...ns)=>{const x=tag(el,...ns);return x?x.textContent.trim():''};
 // Sección a partir de la ruta del enlace, las categorías del RSS y el titular
@@ -334,8 +334,12 @@ function parsear(xml,m,forzada){
     if(!link){const ls=[...it.getElementsByTagName('link')];const a=ls.find(l=>(l.getAttribute('rel')||'alternate')==='alternate')||ls[0];link=a?a.getAttribute('href'):''}
     const fecha=txt(it,'pubDate','published','updated','dc:date');const t0=fecha?Date.parse(fecha):NaN;
     const descHtml=txt(it,'description','summary')||'';const contHtml=txt(it,'content:encoded','content');
-    let img=null;const mc=tag(it,'media:content','media:thumbnail');if(mc)img=mc.getAttribute('url');
-    if(!img){const en=[...it.getElementsByTagName('enclosure')].find(e=>/image/.test(e.getAttribute('type')||'')||/\.(jpe?g|png|webp)/i.test(e.getAttribute('url')||''));if(en)img=en.getAttribute('url')}
+    let img=null;
+    const medias=[...it.getElementsByTagName('media:content'),...it.getElementsByTagName('media:thumbnail')];
+    const esImg=e=>{const t=(e.getAttribute('type')||'')+(e.getAttribute('medium')||'');const u=e.getAttribute('url')||e.getAttribute('href')||'';return /image/.test(t)||/\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(u)||(!t&&u)};
+    const mc=medias.find(e=>/image/.test((e.getAttribute('type')||'')+(e.getAttribute('medium')||'')))||medias.find(esImg);if(mc)img=mc.getAttribute('url');
+    if(!img){const en=[...it.getElementsByTagName('enclosure'),...[...it.getElementsByTagName('link')].filter(l=>l.getAttribute('rel')==='enclosure')].find(e=>/image/.test(e.getAttribute('type')||'')||/\.(jpe?g|png|webp|avif)/i.test(e.getAttribute('url')||e.getAttribute('href')||''));if(en)img=en.getAttribute('url')||en.getAttribute('href')}
+    if(!img){const im=tag(it,'image');if(im)img=(tag(im,'url')||im).textContent.trim()||im.getAttribute('href')}
     if(!img)img=primeraImg(descHtml)||primeraImg(contHtml);
     const cats=[...it.getElementsByTagName('category')].map(c=>c.textContent||c.getAttribute('term')||'').join(' ');
     let p=quitarHtml(descHtml)||quitarHtml(contHtml);if(p.length>280)p=p.slice(0,277).replace(/\s\S*$/,'')+'…';
@@ -366,7 +370,11 @@ async function leerMedioWeb(m){
   let inter=null;if(e.inter){try{const r2=await fetch(`feeds/${m.id}-int.xml?${e.at||''}`);if(r2.ok){const li=parsear(await r2.text(),m,'internacional');l=l.concat(li);inter=li.length}}catch(x){}}
   m._u='';m._via=e.via||'';m._inter=inter;return l;
 }
-async function leerMedio(m){
+let IMGS=null;
+async function cargarImgs(){if(IMGS)return IMGS;try{const r=await conTiempo(fetch((WEB?'feeds/imagenes.json':'https://eljocas.github.io/la-portada/feeds/imagenes.json')+'?'+Math.floor(Date.now()/9e5)),10000);IMGS=r.ok?await r.json():{}}catch(e){IMGS={}}return IMGS}
+const ponerImgs=l=>{if(IMGS)l.forEach(n=>{if(!n.img&&IMGS[n.link])n.img=IMGS[n.link]});return l};
+async function leerMedio(m){await cargarImgs();return ponerImgs(await leerMedio2(m))}
+async function leerMedio2(m){
   if(WEB)return leerMedioWeb(m);
   const propia=LS.get('lp-rss',{})[m.id];
   const cand=[...new Set([propia,estado[m.id]&&estado[m.id].u,...(m.rssLista||[m.rss])].filter(Boolean))];
@@ -382,7 +390,7 @@ async function leerMedio(m){
   return l;
 }
 async function actualizar(){
-  if(cargando)return;cargando=true;estadoWeb=null;$('#act').disabled=true;
+  if(cargando)return;cargando=true;estadoWeb=null;IMGS=null;$('#act').disabled=true;
   const ids=[...activos];let hechos=0;const todas=[];
   const pr=()=>{const e=$('#prog');if(e)e.textContent=`Leyendo los RSS de tus medios… ${hechos} de ${ids.length}`};pr();
   $('#edicion').textContent='Actualizando…';
@@ -426,8 +434,8 @@ function dibujo(s,id){const [a,b,c]=PAL[s]||PAL.espana;const r=k=>((id*9301+k*49
  else if(s==='tecnologia'||s==='ciencia'){for(let i=0;i<6;i++)x+=`<path d="M0 ${30+i*32} H${120+r(i)*120} V${50+i*28} H400" stroke="${b}" stroke-width="3" fill="none"/>`}
  else{for(let i=0;i<7;i++){const h=60+r(i)*110;x+=`<rect x="${i*58}" y="${225-h}" width="${40+r(i+9)*30}" height="${h}" fill="${i%2?b:c}"/>`}}
  return `<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="225" fill="${a}"/>${x}</svg>`}
-const imagen=n=>`<div class="img">${n.img?`<img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-sec="${n.sec}" data-id="${n.id}">`:dibujo(n.sec,n.id)}</div>`;
-document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.sec){i.parentNode.innerHTML=dibujo(i.dataset.sec,+i.dataset.id)}},true);
+const imagen=n=>n.img?`<div class="img"><img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-sec="${n.sec}"></div>`:'';
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.sec&&i.parentNode)i.parentNode.remove()},true);
 
 // ---------- Valoraciones y contraste ----------
 function confianza(m){const c=CONF[m.id];if(c==null)return '';
@@ -515,7 +523,7 @@ function cerrar(d){try{d.close()}catch(e){d.removeAttribute('open')}}
 function abrirWeb(url){if(Cap.Browser&&Cap.Browser.open)Cap.Browser.open({url}).catch(()=>{location.href=url});else window.open(url,'_blank')}
 function leer(id){const n=noticias[id];if(!n)return;const m=M[n.src];actual=n;
   leidos.add(n.link);LS.set('lp-leidos',[...leidos].slice(-600));lect[n.src]=(lect[n.src]||0)+1;LS.set('lp-lect',lect);
-  $('#rdsrc').textContent=m.n;$('#rdt').textContent=n.t;$('#rdp').textContent=n.p;$('#rdimg').innerHTML=n.img?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer" data-sec="${n.sec}" data-id="${n.id}">`:dibujo(n.sec,n.id);
+  $('#rdsrc').textContent=m.n;$('#rdt').textContent=n.t;$('#rdp').textContent=n.p;$('#rdimg').innerHTML=n.img?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer">`:'';$('#rdimg').hidden=!n.img;
   $('#rdmeta').innerHTML=`<span>${esc(secNom(n.sec))}</span><time>${hace(n)}</time>`;$('#rdrate').innerHTML=valoracion(m);
   $('#rdlink').textContent='Leer en '+m.n;
   const vs=versiones(n),c=contraste(vs),L=[...c.lados].map(x=>LADO[x]);
