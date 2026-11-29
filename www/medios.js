@@ -27,6 +27,9 @@ var GRUPOS=[
   ['newtral','Newtral','newtral.es','https://www.newtral.es/feed/','C',-1.6,'H'],
   ['maldita','Maldita.es','maldita.es','https://maldita.es/feed/','C',null,'H']]},
  {id:'bal',nombre:'Mallorca y Baleares',medios:[
+  ['eldiariobal','elDiario.es Illes Balears','eldiario.es/illes-balears',['https://www.eldiario.es/rss/illes-balears/'],'LC',null,'H','Valoración de elDiario.es'],
+  ['elmundobal','El Mundo Baleares','elmundo.es/baleares',['https://estaticos.elmundo.es/elmundo/rss/baleares.xml','https://e00-elmundo.uecdn.es/elmundo/rss/baleares.xml'],'RC',2.8,'MF','Valoración de El Mundo'],
+  ['epbal','Europa Press Illes Balears','europapress.es/illes-balears',['https://www.europapress.es/rss/rss.aspx?ch=00294'],'C',null,'H','Valoración de Europa Press'],
   ['dm','Diario de Mallorca','diariodemallorca.es','https://www.diariodemallorca.es/rss/'],
   ['uh','Última Hora','ultimahora.es',['https://www.ultimahora.es/rss/portada.xml','https://www.ultimahora.es/rss/']],
   ['ara','Ara Balears','arabalears.cat','https://www.arabalears.cat/rss/'],

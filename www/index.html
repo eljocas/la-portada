@@ -167,7 +167,7 @@ button:disabled{opacity:.5}
       <p>MBFC es un sitio estadounidense con un método en parte subjetivo, y su izquierda y derecha no son las de España. Úsalo como una pista, no como un veredicto.</p>
     </details>
     <div class="opt"><label for="orden">Orden</label>
-      <select id="orden"><option value="mix">Intercalar medios</option><option value="hora">Más reciente primero</option></select>
+      <select id="orden"><option value="mix">Por importancia</option><option value="hora">Más reciente primero</option></select>
       <label for="limite">Noticias por portada</label>
       <select id="limite"><option>15</option><option>25</option><option>40</option></select>
       <label for="fondo">Fondo</label>
@@ -195,9 +195,9 @@ button:disabled{opacity:.5}
 {
 const BIAS={L:['Izquierda',-7.5],LC:['Centroizquierda',-3.5],C:['Mínimo sesgo',0],RC:['Centroderecha',3.5],R:['Derecha',7.5]};
 const FACT={VH:['Muy alto',5],H:['Alto',4],MF:['Mayormente fiable',3],M:['Mixto',2],L:['Bajo',1]};
-const SECS=[['todo','Portada'],['espana','España'],['baleares','Baleares'],['internacional','Internacional'],['tecnologia','Tecnología'],['ciencia','Ciencia'],['cultura','Cultura'],['musica','Música'],['arquitectura','Arquitectura']];
-const TEMA={'tecnología':'tecnologia','ciencia':'ciencia','cultura':'cultura','música':'musica','arquitectura':'arquitectura'};
-const INICIALES=['elpais','elmundo','eldiario','abc','vanguardia','20min','confi','rtve','dm','uh','ara','ib3','md','dbal','bbcmundo','france24','dw','xataka','genbeta','cultural','mondo','archdaily'];
+const SECS=[['todo','Portada'],['espana','España'],['internacional','Internacional'],['baleares','Baleares'],['economia','Economía'],['sociedad','Sociedad'],['opinion','Opinión'],['cultura','Cultura'],['deportes','Deportes'],['ciencia','Ciencia y Tecnología']];
+const TEMA={'tecnología':'ciencia','ciencia':'ciencia','cultura':'cultura','música':'cultura','arquitectura':'cultura'};
+const INICIALES=['elpais','elmundo','eldiario','abc','vanguardia','20min','confi','rtve','eldiariobal','dm','uh','ara','ib3','md','dbal','bbcmundo','france24','dw','xataka','genbeta','cultural','mondo','archdaily'];
 
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const M={};
@@ -214,6 +214,7 @@ function cargarMedios(){
 cargarMedios();
 let activos=new Set(LS.get('lp-medios',INICIALES).filter(k=>M[k]));
 if(!LS.get('lp-v2',false)){['bbc','guardian','nyt','lemonde','corriere','reuters'].forEach(k=>activos.delete(k));['bbcmundo','france24','dw'].forEach(k=>activos.add(k));LS.set('lp-medios',[...activos]);LS.set('lp-v2',true)}
+if(!LS.get('lp-v3',false)){activos.add('eldiariobal');LS.set('lp-medios',[...activos]);LS.set('lp-v3',true)}
 let leidos=new Set(LS.get('lp-leidos',[]));
 let lect=LS.get('lp-lect',{});
 let orden=LS.get('lp-orden','mix'),limite=LS.get('lp-limite',25),fondo=LS.get('lp-fondo','light');
@@ -238,18 +239,25 @@ const quitarHtml=h=>{if(!h)return '';const d=new DOMParser().parseFromString(h,'
 const primeraImg=h=>{if(!h)return null;const m=h.match(/<img[^>]+src=["']([^"']+)["']/i);return m?m[1]:null};
 const tag=(el,...ns)=>{for(const n of ns){const x=el.getElementsByTagName(n)[0];if(x)return x}return null};
 const txt=(el,...ns)=>{const x=tag(el,...ns);return x?x.textContent.trim():''};
+// Sección a partir de la ruta del enlace, las categorías del RSS y el titular
+const REGLAS=[
+  ['opinion',/opini[oó]n|\/tribuna|editorial|\/columna|\/blogs?\/|\/firmas?\//],
+  ['deportes',/deporte|f[uú]tbol|tenis|baloncesto|\/motor\/|ciclismo|\/f1\/|formula-1|laliga|champions|copa-davis|rcd-mallorca|\/sport|\/football|\/esports?\//],
+  ['economia',/econom|\/empresas?\/|mercados|finanzas|\/bolsa|\/dinero|\/empleo|\/trabajo\/|\/business|\/money/],
+  ['internacional',/internacional|\/mundo\/|\/world|\/europa\/|\/eeuu|\/america\/|latinoamerica|oriente-medio|\/africa\/|\/asia\//],
+  ['ciencia',/tecnolog|\/ciencia|\/science|\/tecno\/|\/internet\/|\/technology/],
+  ['cultura',/cultura|\/libros|\/cine\/|\/arte\/|\/musica|\/música|\/teatro|\/series\/|\/television|\/televisi[oó]n|\/culture|\/arts?\//],
+  ['sociedad',/sociedad|\/salud|educaci|sucesos|medio-ambiente|\/clima|\/igualdad|\/tribunales|\/society|\/vida\//],
+  ['baleares',/baleares|balears|mallorca|menorca|ibiza|eivissa|\/palma\//],
+  ['espana',/espana|españa|\/politica|\/política|\/nacional|elecciones|\/congreso|\/gobierno/]
+];
 function seccion(m,cats,link){
-  if(m.grp==='bal')return 'baleares';
-  if(m.grp==='int')return 'internacional';
+  const s=(link+' '+cats).toLowerCase();
   if(m.grp==='tem')return TEMA[m.nota]||'cultura';
-  const s=(cats+' '+link).toLowerCase();
-  if(/internacional|\/mundo|world|europa|eeuu|america/.test(s))return 'internacional';
-  if(/baleares|mallorca|menorca|ibiza|eivissa|palma/.test(s))return 'baleares';
-  if(/tecnolog/.test(s))return 'tecnologia';
-  if(/ciencia/.test(s))return 'ciencia';
-  if(/musica|música/.test(s))return 'musica';
-  if(/cultura|libros|cine|arte/.test(s))return 'cultura';
-  return 'espana';
+  const hit=REGLAS.find(r=>r[1].test(s));const sec=hit?hit[0]:null;
+  if(m.grp==='bal')return sec==='opinion'||sec==='deportes'?sec:'baleares';
+  if(m.grp==='int')return ['opinion','deportes','economia','cultura','ciencia'].includes(sec)?sec:'internacional';
+  return sec||'espana';
 }
 function parsear(xml,m,forzada){
   const doc=new DOMParser().parseFromString(xml,'text/xml');
@@ -329,7 +337,7 @@ async function actualizar(){
 
 // ---------- Agrupar la misma historia en varios medios ----------
 const VACIAS=new Set('para como pero sobre tras entre desde hasta este esta estos estas porque cuando donde contra sus una unos unas del los las por con que más mas sin ante bajo tiene tienen será sido the and for with from that this have after over into dels amb per una els les sobre'.split(' '));
-const fichas=t=>new Set(t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñç ]/g,' ').split(/\s+/).filter(w=>w.length>3&&!VACIAS.has(w)));
+const fichas=t=>new Set([...(t.match(/\b[A-ZÑ]{2,6}\b/g)||[]).map(x=>'#'+x.toLowerCase()),...t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñç ]/g,' ').split(/\s+/).filter(w=>w.length>3&&!VACIAS.has(w)).map(w=>w.replace(/(es|s)$/,''))]);
 function agrupar(lista){
   const vistos=new Set();lista=lista.filter(n=>vistos.has(n.link)?false:(vistos.add(n.link),true));
   lista.sort((a,b)=>(b.t0||0)-(a.t0||0));
@@ -339,7 +347,7 @@ function agrupar(lista){
     const a=lista[i],b=lista[j];if(a.src===b.src)continue;
     if(a.t0&&b.t0&&Math.abs(a.t0-b.t0)>36*3600e3)continue;
     let c=0;for(const w of a.f)if(b.f.has(w))c++;
-    if(c>=3&&c/Math.min(a.f.size,b.f.size)>=0.45)padre[raiz(j)]=raiz(i);
+    if(c>=3&&c/Math.min(a.f.size,b.f.size)>=0.4)padre[raiz(j)]=raiz(i);
   }
   lista.forEach((n,i)=>{n.h='h'+raiz(i);delete n.f});
   return lista;
@@ -370,17 +378,22 @@ const LADO={izq:'izquierda',cen:'centro',der:'derecha'};
 function contraste(vs){const meds=[...new Set(vs.map(v=>v.src))].map(k=>M[k]);return {n:meds.length,meds,lados:new Set(meds.map(lado).filter(Boolean)),sin:meds.filter(m=>!m.b).length}}
 
 // ---------- Portada ----------
+// Relevancia: cuántos medios distintos cuentan la historia, con prioridad a lo reciente
+function relevancia(n){const c=new Set(versiones(n).map(v=>v.src)).size;const h=(Date.now()-(n.t0||Date.now()))/3600e3;
+  let r=c/(1+h/6);if(n.sec==='deportes')r*=0.4;if(n.sec==='opinion')r*=0.3;return r}
 function lista(){
   let l=noticias.filter(n=>activos.has(n.src)&&(sec==='todo'||n.sec===sec));
   if(q){const k=q.toLowerCase();l=l.filter(n=>(n.t+' '+n.p+' '+M[n.src].n).toLowerCase().includes(k))}
   l.sort((a,b)=>(b.t0||0)-(a.t0||0));
-  const vista=new Set();l=l.filter(n=>vista.has(n.h)?false:(vista.add(n.h),true));
-  if(orden==='mix'){const cola={};l.forEach(n=>(cola[n.src]=cola[n.src]||[]).push(n));
-    const f=Object.keys(cola);const out=[];while(out.length<l.length)f.forEach(k=>{if(cola[k].length)out.push(cola[k].shift())});l=out}
-  l=l.slice(0,+limite);
-  const cand=l.slice(0,6);let best=0;cand.forEach((n,i)=>{const a=versiones(n).length,b=versiones(cand[best]).length;if(a>b||(a===b&&n.img&&!cand[best].img))best=i});
-  if(best){const [x]=l.splice(best,1);l.unshift(x)}
-  return l;
+  // una pieza por historia: la versión más reciente, mejor si tiene foto
+  const por={};l.forEach(n=>{const x=por[n.h];if(!x||(!x.img&&n.img&&(x.t0||0)-(n.t0||0)<3*3600e3))por[n.h]=n});
+  l=l.filter(n=>por[n.h]===n);
+  if(orden==='hora')return l.slice(0,+limite);
+  l.forEach(n=>n._r=relevancia(n));l.sort((a,b)=>b._r-a._r);
+  // de la 11ª en adelante se intercalan medios para que ninguno acapare
+  const cab=l.slice(0,10),resto=l.slice(10);const cola={};resto.forEach(n=>(cola[n.src]=cola[n.src]||[]).push(n));
+  const f=Object.keys(cola);const out=[];while(out.length<resto.length)f.forEach(k=>{if(cola[k].length)out.push(cola[k].shift())});
+  return cab.concat(out).slice(0,+limite);
 }
 const meta=n=>{const c=contraste(versiones(n));return `<div class="meta"><span class="src">${esc(M[n.src].n)}</span><span>${esc(secNom(n.sec))}</span><time>${hace(n)}</time>${c.n>1?`<span class="cov">En ${c.n} medios</span>`:''}</div>`};
 const art=(n,h,p,img)=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}" tabindex="0">${img?imagen(n):''}${meta(n)}<${h}>${esc(n.t)}</${h}>${p&&n.p?`<p>${esc(n.p)}</p>`:''}</article>`;
