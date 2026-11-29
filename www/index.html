@@ -141,6 +141,7 @@ details summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
 .ver b{display:block;font:600 17px/1.25 Newsreader,Georgia,serif;margin-top:2px}
 body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 button:disabled{opacity:.5}
+.pct{height:8px;border-radius:4px;background:var(--rule);overflow:hidden}.pct i{display:block;height:100%;background:var(--ink)}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
@@ -166,6 +167,7 @@ button:disabled{opacity:.5}
       <p><b>Sesgo</b>: posición de izquierda a derecha según Media Bias/Fact Check (MBFC). El punto relleno es su puntuación exacta; el punto hueco, la mitad de su categoría cuando solo publica la categoría.</p>
       <p><b>Rigor factual</b>: escala de MBFC, de "Bajo" a "Muy alto", basada en verificaciones fallidas, fuentes y transparencia.</p>
       <p>MBFC es un sitio estadounidense con un método en parte subjetivo, y su izquierda y derecha no son las de España. Úsalo como una pista, no como un veredicto.</p>
+      <p><b>Confianza del público</b>: porcentaje de encuestados que se fía de cada marca según el Digital News Report España 2026 (Universidad de Navarra y Reuters Institute). Mide la confianza de la gente, no la veracidad, y depende mucho de la ideología de quien responde. En ese informe, los medios regionales y locales en conjunto tienen un 54%, pero no hay datos de cada cabecera de Baleares.</p>
     </details>
     <div class="opt"><label for="orden">Orden</label>
       <select id="orden"><option value="mix">Por importancia</option><option value="hora">Más reciente primero</option></select>
@@ -370,13 +372,15 @@ const imagen=n=>`<div class="img">${n.img?`<img src="${esc(n.img)}" alt="" loadi
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.sec){i.parentNode.innerHTML=dibujo(i.dataset.sec,+i.dataset.id)}},true);
 
 // ---------- Valoraciones y contraste ----------
+function confianza(m){const c=CONF[m.id];if(c==null)return '';
+  return `<div class="rl"><span>Confianza del público</span><b>${c}%</b></div><div class="pct"><i style="width:${c}%"></i></div>`}
 function valoracion(m){
-  if(!m.b)return `<span class="na">Sin valoración en MBFC</span>`;
+  if(!m.b){const c=confianza(m);return c?`<div class="rate"><span class="na">Sin valoración de rigor en MBFC</span>${c}</div>`:`<span class="na">Sin valoración</span>`}
   const [bl,mid]=BIAS[m.b],pos=m.bn!=null?m.bn:mid,[fl,fn]=FACT[m.f];
   return `<div class="rate"><div class="rl"><span>Sesgo</span><b>${bl}${m.bn!=null?` (${m.bn>0?'+':''}${m.bn})`:''}</b></div>
    <div class="track"><span class="dot${m.bn!=null?'':' aprox'}" style="left:${50+pos*5}%"></span></div><div class="ends"><span>Izq.</span><span>Der.</span></div>
    <div class="rl"><span>Rigor factual</span><b>${fl}</b></div><div class="seg">${[1,2,3,4,5].map(i=>`<i class="${i<=fn?'on':''}"></i>`).join('')}</div>
-   ${m.nota&&m.b?`<span class="flag">${esc(m.nota)}</span>`:''}</div>`}
+   ${confianza(m)}${m.nota&&m.b?`<span class="flag">${esc(m.nota)}</span>`:''}</div>`}
 // un medio se ve si está activo y pasa el filtro de rigor
 function pasaRigor(m){if(!rigor)return true;if(!m.f)return sinVal;return FACT[m.f][1]>=rigor}
 const visible=k=>activos.has(k)&&M[k]&&pasaRigor(M[k]);

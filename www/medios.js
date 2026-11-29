@@ -43,8 +43,8 @@ var GRUPOS=[
   ['mdb','Majorca Daily Bulletin','majorcadailybulletin.com','https://www.majorcadailybulletin.com/rss/']]},
  {id:'int',nombre:'Internacionales (BBC News, Guardian, NYT y Reuters en inglés)',medios:[
   ['bbcmundo','BBC Mundo','bbc.com/mundo','https://feeds.bbci.co.uk/mundo/rss.xml','C',1.5,'MF','Valoración de la BBC en conjunto'],
-  ['france24','France 24 en español','france24.com/es','https://www.france24.com/es/rss'],
-  ['dw','DW en español','dw.com/es',['https://rss.dw.com/rdf/rss-sp-all','https://rss.dw.com/xml/rss-sp-all']],
+  ['france24','France 24 en español','france24.com/es','https://www.france24.com/es/rss','C',-1.75,'H','Valoración de France 24 en conjunto'],
+  ['dw','DW en español','dw.com/es',['https://rss.dw.com/rdf/rss-sp-all','https://rss.dw.com/xml/rss-sp-all'],'LC',null,'H','Valoración de DW en conjunto'],
   ['bbc','BBC News','bbc.com/news','https://feeds.bbci.co.uk/news/world/rss.xml','C',1.5,'MF'],
   ['guardian','The Guardian','theguardian.com','https://www.theguardian.com/world/rss','LC',-3.6,'H'],
   ['lemonde','Le Monde','lemonde.fr','https://www.lemonde.fr/rss/une.xml','LC',-3.4,'H'],
@@ -80,4 +80,6 @@ var INTER={
   europapress:['https://www.europapress.es/rss/rss.aspx?ch=00069','europapress.es/internacional'],
   efe:['https://efe.com/mundo/feed/','efe.com/mundo']
 };
+// Confianza del público en cada marca (% que se fía), Digital News Report España 2026 (Univ. de Navarra / Reuters Institute)
+var CONF={rtve:52,ser:51,elpais:49,elmundo:47,abc:45,eldiario:42,'20min':41,confi:39,okdiario:35};
 if(typeof module!=='undefined')module.exports={GRUPOS,INTER};
