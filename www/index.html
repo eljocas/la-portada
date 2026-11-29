@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Portada</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="La Portada">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700;6..72,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -182,86 +190,9 @@ button:disabled{opacity:.5}
   <div class="acts"><button class="btn primary" id="rdlink">Leer en el medio</button><button class="btn" data-close>Volver</button></div></div>
 </dialog>
 
+<script src="medios.js"></script>
 <script>
 {
-// ---------- Medios: [id, nombre, web, RSS, sesgo MBFC, puntuación exacta, rigor, nota/tema] ----------
-const GRUPOS=[
- {id:'nac',nombre:'Nacionales',medios:[
-  ['elpais','El País','elpais.com','https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada','LC',null,'H'],
-  ['elmundo','El Mundo','elmundo.es','https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml','RC',2.8,'MF'],
-  ['eldiario','elDiario.es','eldiario.es','https://www.eldiario.es/rss/','LC',null,'H'],
-  ['abc','ABC','abc.es','https://www.abc.es/rss/2.0/portada/','RC',null,'H'],
-  ['vanguardia','La Vanguardia','lavanguardia.com','https://www.lavanguardia.com/rss/home.xml','LC',-3.0,'H'],
-  ['publico','Público','publico.es',['https://www.publico.es/rss/','https://www.publico.es/rss/portada'],'LC',-4.7,'H'],
-  ['elespanol','El Español','elespanol.com','https://www.elespanol.com/rss/','RC',null,'MF'],
-  ['eldebate','El Debate','eldebate.com','https://www.eldebate.com/rss/home.xml','R',null,'MF'],
-  ['libertad','Libertad Digital','libertaddigital.com','https://feeds2.feedburner.com/libertaddigital/portada','R',6.6,'MF'],
-  ['okdiario','OKdiario','okdiario.com','https://okdiario.com/feed','R',8.0,'M','MBFC lo clasifica como fuente cuestionable'],
-  ['20min','20minutos','20minutos.es','https://www.20minutos.es/rss/'],
-  ['confi','El Confidencial','elconfidencial.com','https://rss.elconfidencial.com/espana/'],
-  ['rtve','RTVE','rtve.es','https://api2.rtve.es/rss/temas_noticias.xml'],
-  ['larazon','La Razón','larazon.es',['https://www.larazon.es/arc/outboundfeeds/rss/?outputType=xml','https://www.larazon.es/rss/portada.xml']],
-  ['infolibre','infoLibre','infolibre.es','https://www.infolibre.es/rss/'],
-  ['periodico','El Periódico','elperiodico.com','https://www.elperiodico.com/es/rss/rss_portada.xml'],
-  ['ser','Cadena SER','cadenaser.com',['https://cadenaser.com/arc/outboundfeeds/rss/?outputType=xml','https://cadenaser.com/feed/']],
-  ['cope','COPE','cope.es','https://www.cope.es/api/es/news/rss.xml'],
-  ['objective','The Objective','theobjective.com','https://theobjective.com/feed/']]},
- {id:'agv',nombre:'Agencias y verificadores',medios:[
-  ['efe','Agencia EFE','efe.com',['https://efe.com/feed/','https://efe.com/espana/feed/'],'C',null,'H'],
-  ['europapress','Europa Press','europapress.es','https://www.europapress.es/rss/rss.aspx','C',null,'H'],
-  ['newtral','Newtral','newtral.es','https://www.newtral.es/feed/','C',-1.6,'H'],
-  ['maldita','Maldita.es','maldita.es','https://maldita.es/feed/','C',null,'H']]},
- {id:'bal',nombre:'Mallorca y Baleares',medios:[
-  ['dm','Diario de Mallorca','diariodemallorca.es','https://www.diariodemallorca.es/rss/'],
-  ['uh','Última Hora','ultimahora.es',['https://www.ultimahora.es/rss/portada.xml','https://www.ultimahora.es/rss/']],
-  ['ara','Ara Balears','arabalears.cat','https://www.arabalears.cat/rss/'],
-  ['ib3','IB3 Notícies','ib3.org','https://ib3.org/feed'],
-  ['md','Mallorcadiario','mallorcadiario.com','https://www.mallorcadiario.com/rss/'],
-  ['dbal','dBalears','dbalears.cat',['https://www.dbalears.cat/feed/','https://www.dbalears.cat/rss/']],
-  ['cronica','Crónica Balear','cronicabalear.es','https://www.cronicabalear.es/feed/'],
-  ['menorca','Menorca','menorca.info','https://www.menorca.info/rss/'],
-  ['pdi','Periódico de Ibiza','periodicodeibiza.es','https://www.periodicodeibiza.es/rss/'],
-  ['ddi','Diario de Ibiza','diariodeibiza.es','https://www.diariodeibiza.es/rss/'],
-  ['mdb','Majorca Daily Bulletin','majorcadailybulletin.com','https://www.majorcadailybulletin.com/rss/']]},
- {id:'int',nombre:'Internacionales (BBC News, Guardian, NYT y Reuters en inglés)',medios:[
-  ['bbcmundo','BBC Mundo','bbc.com/mundo','https://feeds.bbci.co.uk/mundo/rss.xml','C',1.5,'MF','Valoración de la BBC en conjunto'],
-  ['france24','France 24 en español','france24.com/es','https://www.france24.com/es/rss'],
-  ['dw','DW en español','dw.com/es',['https://rss.dw.com/rdf/rss-sp-all','https://rss.dw.com/xml/rss-sp-all']],
-  ['bbc','BBC News','bbc.com/news','https://feeds.bbci.co.uk/news/world/rss.xml','C',1.5,'MF'],
-  ['guardian','The Guardian','theguardian.com','https://www.theguardian.com/world/rss','LC',-3.6,'H'],
-  ['lemonde','Le Monde','lemonde.fr','https://www.lemonde.fr/rss/une.xml','LC',-3.4,'H'],
-  ['reuters','Reuters','reuters.com',[],'C',null,'VH','Sin RSS propio: llega a través de Google Noticias'],
-  ['nyt','The New York Times','nytimes.com','https://rss.nytimes.com/services/xml/rss/nyt/World.xml','LC',null,'H'],
-  ['corriere','Corriere della Sera','corriere.it','https://xml2.corriereobjects.it/rss/homepage.xml','C',null,'H']]},
- {id:'tem',nombre:'Temáticos',medios:[
-  ['xataka','Xataka','xataka.com','https://www.xataka.com/feedburner.xml',,,,'tecnología'],
-  ['genbeta','Genbeta','genbeta.com','https://www.genbeta.com/feedburner.xml',,,,'tecnología'],
-  ['hipertextual','Hipertextual','hipertextual.com','https://hipertextual.com/feed',,,,'tecnología'],
-  ['sinc','Agencia SINC','agenciasinc.es','https://www.agenciasinc.es/rss',,,,'ciencia'],
-  ['cultural','El Cultural','elcultural.com',['https://www.elcultural.com/rss','https://www.elcultural.com/rss.xml'],,,,'cultura'],
-  ['jotdown','Jot Down','jotdown.es','https://www.jotdown.es/feed/',,,,'cultura'],
-  ['mondo','Mondo Sonoro','mondosonoro.com','https://www.mondosonoro.com/feed/',,,,'música'],
-  ['rockdelux','Rockdelux','rockdelux.com','https://www.rockdelux.com/rss',,,,'música'],
-  ['jenesaispop','Jenesaispop','jenesaispop.com','https://jenesaispop.com/feed/',,,,'música'],
-  ['archdaily','ArchDaily','archdaily.com',['https://feeds.feedburner.com/Archdaily','https://www.archdaily.com/feed'],,,,'arquitectura'],
-  ['plataforma','Plataforma Arquitectura','plataformaarquitectura.cl','https://www.plataformaarquitectura.cl/cl/feed',,,,'arquitectura'],
-  ['metalocus','Metalocus','metalocus.es','https://www.metalocus.es/es/rss.xml',,,,'arquitectura']]}
-];
-// secciones de Internacional de los diarios nacionales
-const INTER={
-  elpais:['https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada','elpais.com/internacional'],
-  elmundo:['https://estaticos.elmundo.es/elmundo/rss/internacional.xml','elmundo.es/internacional'],
-  eldiario:['https://www.eldiario.es/rss/internacional/','eldiario.es/internacional'],
-  abc:['https://www.abc.es/rss/2.0/internacional/','abc.es/internacional'],
-  vanguardia:['https://www.lavanguardia.com/rss/internacional.xml','lavanguardia.com/internacional'],
-  publico:['https://www.publico.es/rss/internacional','publico.es/internacional'],
-  '20min':['https://www.20minutos.es/rss/internacional/','20minutos.es/internacional'],
-  confi:['https://rss.elconfidencial.com/mundo/','elconfidencial.com/mundo'],
-  rtve:['https://api2.rtve.es/rss/temas_internacional.xml','rtve.es/noticias'],
-  periodico:['https://www.elperiodico.com/es/rss/internacional/rss.xml','elperiodico.com/es/internacional'],
-  europapress:['https://www.europapress.es/rss/rss.aspx?ch=00069','europapress.es/internacional'],
-  efe:['https://efe.com/mundo/feed/','efe.com/mundo']
-};
 const BIAS={L:['Izquierda',-7.5],LC:['Centroizquierda',-3.5],C:['Mínimo sesgo',0],RC:['Centroderecha',3.5],R:['Derecha',7.5]};
 const FACT={VH:['Muy alto',5],H:['Alto',4],MF:['Mayormente fiable',3],M:['Mixto',2],L:['Bajo',1]};
 const SECS=[['todo','Portada'],['espana','España'],['baleares','Baleares'],['internacional','Internacional'],['tecnologia','Tecnología'],['ciencia','Ciencia'],['cultura','Cultura'],['musica','Música'],['arquitectura','Arquitectura']];
@@ -349,7 +280,21 @@ async function leerUrl(url,m,forzada){
   const l=parsear(await r.text(),m,forzada);if(!l.length)throw new Error('RSS vacío');return l;
 }
 async function probar(urls,m,forzada){let ult;for(const u of urls){try{return {l:await leerUrl(u,m,forzada),u}}catch(e){ult=e}}throw ult||new Error('Sin dirección RSS')}
+// En la versión web (iPad, navegador) los RSS los descarga GitHub cada 30 min en feeds/
+const WEB=!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&/^https?:/.test(location.protocol);
+let estadoWeb=null;
+async function leerMedioWeb(m){
+  if(!estadoWeb){try{const r=await fetch('feeds/estado.json?'+Date.now());estadoWeb=r.ok?await r.json():{}}catch(e){estadoWeb={}}}
+  const e=estadoWeb[m.id];
+  if(m.propio){const l=await leerUrl(m.rss,m);m._u=m.rss;m._via='';m._inter=null;return l}
+  if(!e||!e.ok)throw new Error(e&&e.err?e.err:'No disponible en la web');
+  const r=await conTiempo(fetch(`feeds/${m.id}.xml?${e.at||''}`),15000);if(!r.ok)throw new Error('Error '+r.status);
+  let l=parsear(await r.text(),m);if(e.via)l.forEach(n=>n.via=e.via);
+  let inter=null;if(e.inter){try{const r2=await fetch(`feeds/${m.id}-int.xml?${e.at||''}`);if(r2.ok){const li=parsear(await r2.text(),m,'internacional');l=l.concat(li);inter=li.length}}catch(x){}}
+  m._u='';m._via=e.via||'';m._inter=inter;return l;
+}
 async function leerMedio(m){
+  if(WEB)return leerMedioWeb(m);
   const propia=LS.get('lp-rss',{})[m.id];
   const cand=[...new Set([propia,estado[m.id]&&estado[m.id].u,...(m.rssLista||[m.rss])].filter(Boolean))];
   let res,via='';
@@ -364,7 +309,7 @@ async function leerMedio(m){
   return l;
 }
 async function actualizar(){
-  if(cargando)return;cargando=true;$('#act').disabled=true;
+  if(cargando)return;cargando=true;estadoWeb=null;$('#act').disabled=true;
   const ids=[...activos];let hechos=0;const todas=[];
   const pr=()=>{const e=$('#prog');if(e)e.textContent=`Leyendo los RSS de tus medios… ${hechos} de ${ids.length}`};pr();
   $('#edicion').textContent='Actualizando…';
