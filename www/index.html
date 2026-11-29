@@ -162,6 +162,13 @@ article.opi h2,article.opi h3{font-style:italic;font-weight:600}
 .dL{background:#b2182b}.dLC{background:#ef8a62}.dC{background:#999}.dRC{background:#67a9cf}.dR{background:#2166ac}.dX{background:var(--rule)}
 .dl{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.dl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
 .h4b{margin-top:18px!important}
+article{position:relative;cursor:default}
+.tit{color:inherit;text-decoration:none}.tit::after{content:"";position:absolute;inset:0;z-index:1}
+article:hover .tit{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.det{position:relative;z-index:2;border:0;background:none;padding:6px 0;min-height:36px;color:var(--soft);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.url a{color:var(--soft);word-break:break-all}
+.ver{display:block;text-decoration:none;color:inherit;padding:10px 0}
+dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
@@ -284,8 +291,9 @@ article.opi h2,article.opi h3{font-style:italic;font-weight:600}
   <div class="dh"><span class="src" id="rdsrc"></span><button class="btn" data-close>Cerrar</button></div>
   <div class="db"><div class="img" id="rdimg"></div><h2 id="rdt"></h2><div class="meta" id="rdmeta"></div><p id="rdp"></p>
   <div id="rdrate"></div><div id="rdcont" class="cont"></div><p class="note"><button class="lnk" data-ayuda>Cómo se calcula esto</button></p>
+  <p class="note url"><a id="rdurl" target="_blank" rel="noopener" href="#"></a></p>
   <p class="note">Aquí solo ves la entradilla que el propio medio publica en su RSS. La noticia se lee en su web, con su publicidad o su suscripción.</p>
-  <div class="acts"><button class="btn primary" id="rdlink">Leer en el medio</button><button class="btn" id="rdtrad" hidden>Leer traducida al español</button><button class="btn" data-close>Volver</button></div></div>
+  <div class="acts"><a class="btn primary" id="rdlink" target="_blank" rel="noopener" href="#">Leer en el medio</a><button class="btn" id="rdtrad" hidden>Leer traducida al español</button><button class="btn" data-close>Volver</button></div></div>
 </dialog>
 
 <script src="medios.js"></script>
@@ -547,7 +555,9 @@ function lista(){
   return cab.concat(out).slice(0,+limite);
 }
 const meta=n=>{const c=contraste(versiones(n));return `<div class="meta">${n.sec==='opinion'?'<span class="op">Opinión</span>':''}<span class="src">${esc(M[n.src].n)}</span>${n.sec==='opinion'?'':`<span>${esc(secNom(n.sec))}</span>`}${n.ag&&n.ag!==M[n.src].n&&!['efe','europapress','epbal','reuters'].includes(n.src)?`<span class="agt">Con ${esc(n.ag)}</span>`:''}<time>${hace(n)}</time>${c.n>1?`<span class="cov">En ${c.n} medios${c.indep<c.n?` · ${c.indep} ${c.indep===1?'fuente':'fuentes'}`:''}</span>`:''}${idioma(M[n.src])!=='es'?`<span class="lg">${idioma(M[n.src]).toUpperCase()}</span>`:''}</div>`};
-const art=(n,h,p,img)=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}${n.sec==='opinion'?' opi':''}" tabindex="0">${img?imagen(n):''}${meta(n)}<${h}>${esc(n.t)}</${h}>${p&&n.p?`<p>${esc(n.p)}</p>`:''}</article>`;
+const enlace=n=>`<a class="tit" href="${esc(n.link)}" target="_blank" rel="noopener" data-leer="${n.id}">${esc(n.t)}</a>`;
+const botonDetalles=n=>{const c=contraste(versiones(n));return `<button class="det" data-detalle="${n.id}">${c.n>1?`Contraste · ${c.n} medios`:'Detalles y contraste'}</button>`};
+const art=(n,h,p,img)=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}${n.sec==='opinion'?' opi':''}">${img?imagen(n):''}${meta(n)}<${h}>${enlace(n)}</${h}>${p&&n.p?`<p>${esc(n.p)}</p>`:''}${botonDetalles(n)}</article>`;
 // noticias que solo publica un medio, no de agencia ni opinión ni deportes, de las últimas 24 h
 function exclusivas(ya){const usados=new Set(ya.map(n=>n.h));const lim=Date.now()-24*3600e3;
   const c=noticias.filter(n=>visible(n.src)&&!usados.has(n.h)&&!n.ag&&!['opinion','deportes'].includes(n.sec)&&M[n.src].grp!=='tem'&&(!n.t0||n.t0>lim)&&new Set(versiones(n).map(v=>v.src)).size===1);
@@ -578,7 +588,7 @@ function pintar(){
   const excl=sec==='todo'&&!q?exclusivas(l.slice(0,9)):[];
   m.innerHTML=`<section class="front"><div class="lead">${art(a,'h2',true,true)}</div><div class="side">${side.map((n,i)=>art(n,'h3',true,i===0)).join('')}</div></section>
   ${grid.length?`<section class="grid">${grid.map(n=>art(n,'h3',true,true)).join('')}</section>`:''}
-  ${excl.length?`<section class="excl"><h4>Solo en…</h4><p class="note">Información propia que, de momento, solo publica un medio de los que sigues.</p><div class="exg">${excl.map(n=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}" tabindex="0"><div class="meta"><span class="src">Solo en ${esc(M[n.src].n)}</span><time>${hace(n)}</time></div><h3>${esc(n.t)}</h3></article>`).join('')}</div></section>`:''}
+  ${excl.length?`<section class="excl"><h4>Solo en…</h4><p class="note">Información propia que, de momento, solo publica un medio de los que sigues.</p><div class="exg">${excl.map(n=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}"><div class="meta"><span class="src">Solo en ${esc(M[n.src].n)}</span><time>${hace(n)}</time></div><h3>${enlace(n)}</h3>${botonDetalles(n)}</article>`).join('')}</div></section>`:''}
   ${mas.length?`<section class="more"><h4>Más noticias</h4><ol>${mas.map(n=>`<li>${art(n,'h3',false,false)}</li>`).join('')}</ol></section>`:''}
   <section class="end"><div><h4>Ya estás al día</h4><p>${l.length} noticias de ${new Set(l.map(n=>n.src)).size} medios. No hay más portada: hasta la próxima edición.</p><button class="btn" id="arriba">Volver arriba</button></div>
   <div><h4>Tu dieta informativa</h4>${dieta()}<h4 class="h4b">Tus medios más leídos</h4>${masLeidos()}</div></section>`;
@@ -597,11 +607,11 @@ function guardarActivos(){LS.set('lp-medios',[...activos]);pintar();grupos()}
 function abrir(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
 function cerrar(d){try{d.close()}catch(e){d.removeAttribute('open')}}
 function abrirWeb(url){if(Cap.Browser&&Cap.Browser.open)Cap.Browser.open({url}).catch(()=>{location.href=url});else window.open(url,'_blank')}
+function marcarLeida(n){if(!n)return;leidos.add(n.link);LS.set('lp-leidos',[...leidos].slice(-600));lect[n.src]=(lect[n.src]||0)+1;LS.set('lp-lect',lect)}
 function leer(id){const n=noticias[id];if(!n)return;const m=M[n.src];actual=n;
-  leidos.add(n.link);LS.set('lp-leidos',[...leidos].slice(-600));lect[n.src]=(lect[n.src]||0)+1;LS.set('lp-lect',lect);
   $('#rdsrc').textContent=m.n;$('#rdt').textContent=n.t;$('#rdp').textContent=n.p;$('#rdimg').innerHTML=n.img?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer">`:'';$('#rdimg').hidden=!n.img;
   $('#rdmeta').innerHTML=`${n.sec==='opinion'?'<span class="op">Opinión</span>':`<span>${esc(secNom(n.sec))}</span>`}${n.ag?`<span class="agt">${M[n.src].n===n.ag||['efe','europapress','epbal','reuters'].includes(n.src)?'Agencia':'Con '+esc(n.ag)}</span>`:''}<time>${hace(n)}</time>`;$('#rdrate').innerHTML=valoracion(m);
-  $('#rdlink').textContent='Leer en '+m.n;$('#rdtrad').hidden=idioma(m)==='es';$('#rdtrad').textContent=`Leer traducida del ${NOMBRE_IDIOMA[idioma(m)]}`;
+  $('#rdlink').textContent='Leer en '+m.n;$('#rdlink').href=n.link;$('#rdlink').dataset.leer=n.id;$('#rdurl').href=n.link;$('#rdurl').textContent=n.link.replace(/^https?:\/\/(www\.)?/,'').slice(0,90);$('#rdurl').dataset.leer=n.id;$('#rdtrad').hidden=idioma(m)==='es';$('#rdtrad').textContent=`Leer traducida del ${NOMBRE_IDIOMA[idioma(m)]}`;
   const vs=versiones(n),c=contraste(vs),L=[...c.lados].map(x=>LADO[x]);
   const agTxt=Object.entries(c.ags).map(([a,set])=>set.size>1||!(['efe','europapress','epbal','reuters'].some(k=>set.has(k)))?`${set.size} ${set.size===1?'parte':'parten'} de la nota de ${a}`:'').filter(Boolean).join('; ');
   const resumen=c.n<2?(n.ag?`Solo la publica este medio de los que sigues, a partir de una nota de ${n.ag}.`:'Solo la cuenta este medio de los que sigues: puede ser información propia o una exclusiva. Fíjate en qué fuentes cita.')
@@ -609,25 +619,28 @@ function leer(id){const n=noticias[id];if(!n)return;const m=M[n.src];actual=n;
     :L.length===1?`La cuentan ${c.n} medios, pero todos los valorados son del mismo lado (${L[0]}).`:`La cuentan ${c.n} medios sin valoración de sesgo.`;
   $('#rdcont').innerHTML=`<h4>Contraste</h4><p>${resumen}${c.sin&&L.length?` ${c.sin} sin valoración.`:''}${agTxt?` Ojo: ${agTxt}, así que son ${c.indep} ${c.indep===1?'fuente independiente':'fuentes independientes'}, no ${c.n}.`:''}</p>
    ${c.n>1?`<div class="track wide">${c.meds.filter(x=>x.b).map(x=>`<span class="dot${x.bn!=null?'':' aprox'}" style="left:${50+(x.bn!=null?x.bn:BIAS[x.b][1])*5}%"></span>`).join('')}</div><div class="ends"><span>Izq.</span><span>Der.</span></div>
-   <ul class="vers">${vs.filter(v=>v.id!==n.id).map(v=>`<li><button class="ver" data-id="${v.id}"><span class="src">${esc(M[v.src].n)}</span> <time>${hace(v)}</time><b>${esc(v.t)}</b></button></li>`).join('')}</ul>`:''}`;
+   <ul class="vers">${vs.filter(v=>v.id!==n.id).map(v=>`<li><a class="ver" href="${esc(v.link)}" target="_blank" rel="noopener" data-leer="${v.id}"><span class="src">${esc(M[v.src].n)}</span> <time>${hace(v)}</time><b>${esc(v.t)}</b></a></li>`).join('')}</ul>`:''}`;
   if(!$('#rd').open)abrir($('#rd'));$('#rd').scrollTop=0;pintar()}
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button,article');if(!t)return;
+  const a=e.target.closest('a[data-leer]');
+  if(a){const n=noticias[+a.dataset.leer];marcarLeida(n);
+    // en la app nativa los enlaces externos se abren con el navegador del sistema
+    if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){e.preventDefault();abrirWeb(a.href)}
+    setTimeout(pintar,300);return}
+  const t=e.target.closest('button');if(!t)return;
   if(t.id==='abrir'||t.id==='abrir2'){grupos();abrir($('#dlg'))}
   else if(t.id==='abrirAyuda'||t.id==='abrirAyuda2'||t.dataset.ayuda!==undefined){abrir($('#ayuda'));$('#ayuda').scrollTop=0}
   else if(t.dataset.close!==undefined)cerrar(t.closest('dialog'));
   else if(t.id==='arriba')window.scrollTo({top:0,behavior:'smooth'});
   else if(t.id==='act')actualizar();
-  else if(t.id==='rdlink'&&actual)abrirWeb(actual.link);
   else if(t.id==='rdtrad'&&actual)abrirWeb(`https://translate.google.com/translate?sl=auto&tl=es&u=${encodeURIComponent(actual.link)}`);
   else if(t.dataset.web)abrirWeb(t.dataset.web);
   else if(t.dataset.sec){sec=t.dataset.sec;pintar();window.scrollTo(0,0)}
   else if(t.dataset.m){const k=t.dataset.m,nuevo=!activos.has(k);quitados.delete(k);LS.set('lp-quitados',[...quitados]);nuevo?activos.add(k):activos.delete(k);guardarActivos();if(nuevo&&!noticias.some(n=>n.src===k))unMedio(k)}
   else if(t.dataset.grp){const g=GRUPOS.find(x=>x.id===t.dataset.grp),on=g.medios.every(x=>activos.has(x[0]));g.medios.forEach(x=>quitados.delete(x[0]));LS.set('lp-quitados',[...quitados]);g.medios.forEach(x=>on?activos.delete(x[0]):activos.add(x[0]));guardarActivos();if(!on)actualizar()}
   else if(t.dataset.rss){const m=M[t.dataset.rss];editarRss(m,t)}
-  else if(t.classList.contains('ver'))leer(+t.dataset.id);
-  else if(t.tagName==='ARTICLE')leer(+t.dataset.id);
+  else if(t.dataset.detalle!==undefined)leer(+t.dataset.detalle);
 });
 async function unMedio(k){const m=M[k];try{const l=await leerMedio(m);estado[k]={ok:true,n:l.length,u:m._u,via:m._via,inter:m._inter};noticias=agrupar([...noticias.filter(n=>n.src!==k),...l])}catch(e){estado[k]={ok:false,err:String(e.message||e).slice(0,80)}}
   LS.set('lp-estado',estado);LS.set('lp-cache',noticias.map(({id,...r})=>r));pintar();if($('#dlg').open)grupos()}
@@ -645,7 +658,6 @@ $('#nuevo').addEventListener('submit',e=>{e.preventDefault();const n=$('#nn').va
   let web='';try{web=new URL(u).hostname.replace(/^www\./,'')}catch(x){return}
   const id='x'+Date.now().toString(36);LS.set('lp-extra',[...LS.get('lp-extra',[]),{id,n,web,rss:u}]);
   cargarMedios();activos.add(id);$('#nn').value='';$('#nu').value='';guardarActivos();unMedio(id)});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='ARTICLE')leer(+e.target.dataset.id)});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();pintar()});
 $('#orden').value=orden;$('#limite').value=String(limite);$('#fondo').value=fondo;
 $('#orden').addEventListener('change',e=>{orden=e.target.value;LS.set('lp-orden',orden);pintar()});
