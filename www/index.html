@@ -255,7 +255,7 @@ function parsear(xml,m,forzada){
   const doc=new DOMParser().parseFromString(xml,'text/xml');
   if(doc.getElementsByTagName('parsererror').length)throw new Error('El RSS no se puede leer');
   const items=[...doc.getElementsByTagName('item'),...doc.getElementsByTagName('entry')].slice(0,30);
-  const limite48=Date.now()-48*3600e3;
+  const limite48=Date.now()-(m.grp==='tem'?7*24:48)*3600e3;
   return items.map(it=>{
     let link=txt(it,'link');
     if(!link){const ls=[...it.getElementsByTagName('link')];const a=ls.find(l=>(l.getAttribute('rel')||'alternate')==='alternate')||ls[0];link=a?a.getAttribute('href'):''}
@@ -273,7 +273,7 @@ function parsear(xml,m,forzada){
 function conTiempo(p,ms){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('Sin respuesta')),ms))])}
 const UA='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const dominio=m=>m.web.replace(/^https?:\/\//,'').replace(/^www\./,'');
-const gnews=(ruta,ingles)=>`https://news.google.com/rss/search?q=${encodeURIComponent('site:'+ruta)}+when:2d&hl=${ingles?'en-US&gl=US&ceid=US:en':'es&gl=ES&ceid=ES:es'}`;
+const gnews=(ruta,ingles,dias)=>`https://news.google.com/rss/search?q=${encodeURIComponent('site:'+ruta)}+when:${dias||2}d&hl=${ingles?'en-US&gl=US&ceid=US:en':'es&gl=ES&ceid=ES:es'}`;
 async function leerUrl(url,m,forzada){
   const r=await conTiempo(fetch(url,{headers:{'User-Agent':UA,'Accept':'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.8','Accept-Language':'es-ES,es;q=0.9'}}),15000);
   if(!r.ok)throw new Error('Error '+r.status);
@@ -300,7 +300,7 @@ async function leerMedio(m){
   let res,via='';
   try{res=await probar(cand,m)}catch(e){
     if(m.propio)throw e;
-    res=await probar([gnews(dominio(m),m.id==='reuters')],m);via='google';
+    res=await probar([gnews(dominio(m),m.id==='reuters',m.grp==='tem'?14:2)],m);via='google';
   }
   res.l.forEach(n=>{if(via)n.via=via});
   let l=res.l,inter=null;

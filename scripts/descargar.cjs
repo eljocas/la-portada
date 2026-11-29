@@ -4,7 +4,7 @@ const fs=require('fs');const path=require('path');
 const {GRUPOS,INTER}=require('../www/medios.js');
 const OUT=process.argv[2]||'site/feeds';fs.mkdirSync(OUT,{recursive:true});
 const UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-const gnews=(ruta,ingles)=>`https://news.google.com/rss/search?q=${encodeURIComponent('site:'+ruta)}+when:2d&hl=${ingles?'en-US&gl=US&ceid=US:en':'es&gl=ES&ceid=ES:es'}`;
+const gnews=(ruta,ingles,dias)=>`https://news.google.com/rss/search?q=${encodeURIComponent('site:'+ruta)}+when:${dias||2}d&hl=${ingles?'en-US&gl=US&ceid=US:en':'es&gl=ES&ceid=ES:es'}`;
 const dominio=w=>w.replace(/^https?:\/\//,'').replace(/^www\./,'');
 async function bajar(url){
   const c=new AbortController();const t=setTimeout(()=>c.abort(),20000);
@@ -21,12 +21,12 @@ async function bajar(url){
 }
 async function primero(urls){let ult;for(const u of urls){try{return {txt:await bajar(u),u}}catch(e){ult=e}}throw ult}
 (async()=>{
-  const medios=[];GRUPOS.forEach(g=>g.medios.forEach(m=>medios.push({id:m[0],n:m[1],web:m[2],rss:[].concat(m[3]||[])})));
+  const medios=[];GRUPOS.forEach(g=>g.medios.forEach(m=>medios.push({id:m[0],n:m[1],web:m[2],rss:[].concat(m[3]||[]),tem:g.id==='tem'})));
   const estado={};const cola=medios.slice();
   async function trabajador(){while(cola.length){const m=cola.shift();const at=Date.now();
     try{
       let res,via='';
-      try{res=await primero(m.rss)}catch(e){res=await primero([gnews(dominio(m.web),m.id==='reuters')]);via='google'}
+      try{res=await primero(m.rss)}catch(e){res=await primero([gnews(dominio(m.web),m.id==='reuters',m.tem?14:2)]);via='google'}
       fs.writeFileSync(path.join(OUT,m.id+'.xml'),res.txt);
       let inter=false;
       if(INTER[m.id]){try{const r2=await primero([INTER[m.id][0],gnews(INTER[m.id][1])]);fs.writeFileSync(path.join(OUT,m.id+'-int.xml'),r2.txt);inter=true}catch(e){}}
