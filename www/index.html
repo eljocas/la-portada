@@ -145,6 +145,9 @@ button:disabled{opacity:.5}
 .mbtn{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .guia h3{font-size:21px;margin:22px 0 6px}.guia p,.guia li{font-size:16px;max-width:64ch}.guia ul{padding-left:20px;margin:0 0 10px}
 .guia .lead-in{font-size:17px;margin-top:10px}.guia .ej{max-width:260px;margin:8px 0 10px}
+.mio{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--soft)}
+.mio select{font-size:16px;min-height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 6px;max-width:170px}
+.seg.mia i.on{background:var(--red)}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
@@ -213,6 +216,10 @@ button:disabled{opacity:.5}
     <h3>"Sin valoración"</h3>
     <p>Ninguna de esas fuentes ha valorado el medio. Pasa con los de Baleares, los temáticos y algunos nacionales. No significa que sea poco fiable: solo que no hay un dato publicado. La app no se inventa notas.</p>
 
+    <h3>Tu valoración</h3>
+    <div class="ej"><div class="seg mia"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+    <p>Para los medios sin valoración oficial puedes poner la tuya en Mis medios, con la misma escala que el rigor de MBFC. Se ve en rojo para no confundirla con un dato publicado, se guarda solo en este dispositivo y cuenta para el filtro de rigor.</p>
+
     <h3>"En N medios" y el contraste</h3>
     <p>La app compara los titulares y entradillas de las últimas 36 horas. Si dos noticias de medios distintos comparten bastantes palabras clave, las trata como la misma historia. Al abrir una noticia, el apartado <b>Contraste</b> te dice qué medios la cuentan y de qué lado son, y te enseña sus titulares para comparar enfoques.</p>
     <p>Que muchos medios cuenten algo no lo hace cierto: a menudo todos repiten el mismo teletipo de una agencia. Sirve para ver la importancia de una historia y cómo la enfoca cada uno.</p>
@@ -224,7 +231,7 @@ button:disabled{opacity:.5}
     <p>Se deducen de la dirección de cada noticia (por ejemplo, <i>/deportes/</i> o <i>/economia/</i>) y de las categorías del RSS. Los medios de Baleares van a Baleares, salvo deportes y opinión. Las noticias que llegan "vía Google Noticias" no traen esa información y suelen acabar en España.</p>
 
     <h3>Filtro de rigor</h3>
-    <p>En Mis medios puedes ocultar los medios por debajo de un nivel de rigor de MBFC. La confianza del público no cuenta para este filtro.</p>
+    <p>En Mis medios puedes ocultar los medios por debajo de un nivel de rigor. Se usa el de MBFC y, si no existe, tu valoración. Los medios que no tienen ninguna de las dos se muestran o no según la casilla "Incluir medios sin valoración". La confianza del público no cuenta para este filtro.</p>
 
     <h3>Fuentes</h3>
     <div class="acts"><button class="btn" data-web="https://mediabiasfactcheck.com/methodology/">Método de MBFC</button><button class="btn" data-web="https://www.unav.edu/web/digital-news-report">Digital News Report España</button></div>
@@ -266,6 +273,7 @@ if(!LS.get('lp-v2',false)){['bbc','guardian','nyt','lemonde','corriere','reuters
 if(!LS.get('lp-v3',false)){activos.add('eldiariobal');LS.set('lp-medios',[...activos]);LS.set('lp-v3',true)}
 let leidos=new Set(LS.get('lp-leidos',[]));
 let lect=LS.get('lp-lect',{});
+let mias=LS.get('lp-mias',{});
 let rigor=+LS.get('lp-rigor',0),sinVal=LS.get('lp-sinval',true);
 let orden=LS.get('lp-orden','mix'),limite=LS.get('lp-limite',25),fondo=LS.get('lp-fondo','light');
 let estado=LS.get('lp-estado',{}); // id -> {ok, n, err}
@@ -417,15 +425,18 @@ document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.d
 // ---------- Valoraciones y contraste ----------
 function confianza(m){const c=CONF[m.id];if(c==null)return '';
   return `<div class="rl"><span>Confianza del público</span><b>${c}%</b></div><div class="pct"><i style="width:${c}%"></i></div>`}
-function valoracion(m){
-  if(!m.b){const c=confianza(m);return c?`<div class="rate"><span class="na">Sin valoración de rigor en MBFC</span>${c}</div>`:`<span class="na">Sin valoración</span>`}
+function tuya(m,editable){const v=mias[m.id];
+  if(!editable)return v?`<div class="rl"><span>Tu valoración</span><b>${FACT[v][0]}</b></div><div class="seg mia">${[1,2,3,4,5].map(i=>`<i class="${i<=FACT[v][1]?'on':''}"></i>`).join('')}</div>`:'';
+  return `<label class="mio"><span>Tu valoración</span><select data-mia="${m.id}"><option value="">Sin valorar</option>${['L','M','MF','H','VH'].map(k=>`<option value="${k}"${v===k?' selected':''}>${FACT[k][0]}</option>`).join('')}</select></label>${v?`<div class="seg mia">${[1,2,3,4,5].map(i=>`<i class="${i<=FACT[v][1]?'on':''}"></i>`).join('')}</div>`:''}`}
+function valoracion(m,editable){
+  if(!m.b){const c=confianza(m),t=tuya(m,editable);return `<div class="rate"><span class="na">Sin valoración oficial</span>${c}${t}</div>`}
   const [bl,mid]=BIAS[m.b],pos=m.bn!=null?m.bn:mid,[fl,fn]=FACT[m.f];
   return `<div class="rate"><div class="rl"><span>Sesgo</span><b>${bl}${m.bn!=null?` (${m.bn>0?'+':''}${m.bn})`:''}</b></div>
    <div class="track"><span class="dot${m.bn!=null?'':' aprox'}" style="left:${50+pos*5}%"></span></div><div class="ends"><span>Izq.</span><span>Der.</span></div>
    <div class="rl"><span>Rigor factual</span><b>${fl}</b></div><div class="seg">${[1,2,3,4,5].map(i=>`<i class="${i<=fn?'on':''}"></i>`).join('')}</div>
    ${confianza(m)}${m.nota&&m.b?`<span class="flag">${esc(m.nota)}</span>`:''}</div>`}
 // un medio se ve si está activo y pasa el filtro de rigor
-function pasaRigor(m){if(!rigor)return true;if(!m.f)return sinVal;return FACT[m.f][1]>=rigor}
+function pasaRigor(m){if(!rigor)return true;const f=m.f||mias[m.id];if(!f)return sinVal;return FACT[f][1]>=rigor}
 const visible=k=>activos.has(k)&&M[k]&&pasaRigor(M[k]);
 const versiones=n=>noticias.filter(x=>x.h===n.h&&visible(x.src));
 const lado=m=>!m.b?null:(m.b==='L'||m.b==='LC')?'izq':(m.b==='C'?'cen':'der');
@@ -478,7 +489,7 @@ function grupos(){
   $('#grupos').innerHTML=GRUPOS.map(g=>{const on=g.medios.every(x=>activos.has(x[0]));
     return `<div class="grp"><header><h3>${esc(g.nombre)}</h3><button data-grp="${g.id}">${on?'Quitar todos':'Activar todos'}</button></header>${g.medios.map(x=>{const m=M[x[0]];
       return `<div class="row"><button class="sw" data-m="${m.id}" aria-pressed="${activos.has(m.id)}" aria-label="Mostrar ${esc(m.n)}"></button>
-      <div class="nm"><b>${esc(m.n)}</b><small>${esc(m.b?m.web:(m.nota||m.web))}</small>${estadoMedio(m)}<button class="lnk" data-rss="${m.id}">Editar RSS</button></div>${valoracion(m)}</div>`}).join('')}</div>`}).join('');
+      <div class="nm"><b>${esc(m.n)}</b><small>${esc(m.b?m.web:(m.nota||m.web))}</small>${estadoMedio(m)}<button class="lnk" data-rss="${m.id}">Editar RSS</button></div>${valoracion(m,true)}</div>`}).join('')}</div>`}).join('');
 }
 function guardarActivos(){LS.set('lp-medios',[...activos]);pintar();grupos()}
 
@@ -537,6 +548,8 @@ $('#q').addEventListener('input',e=>{q=e.target.value.trim();pintar()});
 $('#orden').value=orden;$('#limite').value=String(limite);$('#fondo').value=fondo;
 $('#orden').addEventListener('change',e=>{orden=e.target.value;LS.set('lp-orden',orden);pintar()});
 $('#limite').addEventListener('change',e=>{limite=+e.target.value;LS.set('lp-limite',limite);pintar()});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.mia;if(!k)return;
+  if(e.target.value)mias[k]=e.target.value;else delete mias[k];LS.set('lp-mias',mias);pintar();grupos()});
 $('#rigor').value=String(rigor);$('#sinval').checked=sinVal;
 $('#rigor').addEventListener('change',e=>{rigor=+e.target.value;LS.set('lp-rigor',rigor);pintar();grupos()});
 $('#sinval').addEventListener('change',e=>{sinVal=e.target.checked;LS.set('lp-sinval',sinVal);pintar();grupos()});
