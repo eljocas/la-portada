@@ -268,6 +268,7 @@ button:disabled{opacity:.5}
 <script src="medios.js"></script>
 <script>
 {
+if(typeof CONF==='undefined')window.CONF={};if(typeof LANG==='undefined')window.LANG={};if(typeof INTER==='undefined')window.INTER={};
 const BIAS={L:['Izquierda',-7.5],LC:['Centroizquierda',-3.5],C:['Mínimo sesgo',0],RC:['Centroderecha',3.5],R:['Derecha',7.5]};
 const FACT={VH:['Muy alto',5],H:['Alto',4],MF:['Mayormente fiable',3],M:['Mixto',2],L:['Bajo',1]};
 const SECS=[['todo','Portada'],['espana','España'],['internacional','Internacional'],['baleares','Baleares'],['economia','Economía'],['sociedad','Sociedad'],['opinion','Opinión'],['cultura','Cultura'],['deportes','Deportes'],['ciencia','Ciencia y Tecnología']];
@@ -404,7 +405,9 @@ async function leerMedio2(m){
   return l;
 }
 async function actualizar(){
-  if(cargando)return;cargando=true;estadoWeb=null;IMGS=null;$('#act').disabled=true;
+  if(cargando)return;cargando=true;estadoWeb=null;IMGS=null;
+  try{
+$('#act').disabled=true;
   const ids=[...activos];let hechos=0;const todas=[];
   const pr=()=>{const e=$('#prog');if(e)e.textContent=`Leyendo los RSS de tus medios… ${hechos} de ${ids.length}`};pr();
   $('#edicion').textContent='Actualizando…';
@@ -420,6 +423,9 @@ async function actualizar(){
   noticias=agrupar(todas);edicion=Date.now();
   LS.set('lp-cache',noticias.map(({id,...r})=>r));LS.set('lp-edicion',edicion);LS.set('lp-estado',estado);
   cargando=false;$('#act').disabled=false;pintar();if($('#dlg').open)grupos();
+  }catch(e){
+    console.error(e);$('#edicion').textContent='No se pudo preparar la edición: '+(e.message||e)+'. Pulsa Actualizar.';
+  }finally{cargando=false;$('#act').disabled=false;try{pintar()}catch(e){$('#main').innerHTML='<div class="empty"><h2>Algo ha fallado</h2><p class="note">'+esc(e.message||e)+'</p></div>'}}
 }
 
 // ---------- Agrupar la misma historia en varios medios ----------
@@ -430,11 +436,13 @@ function agrupar(lista){
   lista.sort((a,b)=>(b.t0||0)-(a.t0||0));
   lista.forEach((n,i)=>{n.id=i;n.f=fichas(n.t+' '+n.p.slice(0,120))});
   const padre=lista.map((_,i)=>i);const raiz=i=>padre[i]===i?i:(padre[i]=raiz(padre[i]));
-  for(let i=0;i<lista.length;i++)for(let j=i+1;j<lista.length;j++){
-    const a=lista[i],b=lista[j];if(a.src===b.src)continue;
-    if(a.t0&&b.t0&&Math.abs(a.t0-b.t0)>36*3600e3)continue;
-    let c=0;for(const w of a.f)if(b.f.has(w))c++;
-    if(c>=3&&c/Math.min(a.f.size,b.f.size)>=0.4)padre[raiz(j)]=raiz(i);
+  const idx=new Map();lista.forEach((n,i)=>n.f.forEach(w=>{let a=idx.get(w);if(!a)idx.set(w,a=[]);a.push(i)}));
+  for(let i=0;i<lista.length;i++){
+    const a=lista[i],comunes=new Map();
+    for(const w of a.f){const l=idx.get(w);if(l.length>60)continue;for(const j of l)if(j>i)comunes.set(j,(comunes.get(j)||0)+1)}
+    for(const [j,c] of comunes){const b=lista[j];if(c<3||a.src===b.src)continue;
+      if(a.t0&&b.t0&&Math.abs(a.t0-b.t0)>36*3600e3)continue;
+      if(c/Math.min(a.f.size,b.f.size)>=0.4)padre[raiz(j)]=raiz(i)}
   }
   lista.forEach((n,i)=>{n.h='h'+raiz(i);delete n.f});
   return lista;
@@ -603,8 +611,7 @@ if(Cap.App&&Cap.App.addListener)Cap.App.addListener('backButton',()=>{
 if(Cap.App&&Cap.App.addListener)Cap.App.addListener('resume',()=>{if(Date.now()-edicion>30*60e3)actualizar()});
 
 // arranque: muestra la última edición guardada y, si tiene más de 30 min, prepara una nueva
-noticias=agrupar(LS.get('lp-cache',[]));
-pintar();
+try{noticias=agrupar(LS.get('lp-cache',[]));pintar()}catch(e){console.error(e);noticias=[];LS.set('lp-cache',[])}
 if(!noticias.length||Date.now()-edicion>30*60e3)actualizar();
 }
 
