@@ -142,13 +142,16 @@ details summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
 body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 button:disabled{opacity:.5}
 .pct{height:8px;border-radius:4px;background:var(--rule);overflow:hidden}.pct i{display:block;height:100%;background:var(--ink)}
+.mbtn{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.guia h3{font-size:21px;margin:22px 0 6px}.guia p,.guia li{font-size:16px;max-width:64ch}.guia ul{padding-left:20px;margin:0 0 10px}
+.guia .lead-in{font-size:17px;margin-top:10px}.guia .ej{max-width:260px;margin:8px 0 10px}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="mast">
-  <div class="mtop"><span id="fecha"></span><button class="btn" id="abrir">Mis medios</button></div>
+  <div class="mtop"><span id="fecha"></span><span class="mbtn"><button class="btn" id="abrirAyuda">Cómo se valora</button><button class="btn" id="abrir">Mis medios</button></span></div>
   <h1>La Portada</h1>
   <p class="tag">Tus medios, en una sola primera página</p>
 </header>
@@ -163,12 +166,7 @@ button:disabled{opacity:.5}
 <dialog id="dlg" aria-labelledby="dlgt">
   <div class="dh"><h2 id="dlgt">Mis medios</h2><button class="btn" data-close>Cerrar</button></div>
   <div class="db">
-    <details><summary>Qué significan las barras</summary>
-      <p><b>Sesgo</b>: posición de izquierda a derecha según Media Bias/Fact Check (MBFC). El punto relleno es su puntuación exacta; el punto hueco, la mitad de su categoría cuando solo publica la categoría.</p>
-      <p><b>Rigor factual</b>: escala de MBFC, de "Bajo" a "Muy alto", basada en verificaciones fallidas, fuentes y transparencia.</p>
-      <p>MBFC es un sitio estadounidense con un método en parte subjetivo, y su izquierda y derecha no son las de España. Úsalo como una pista, no como un veredicto.</p>
-      <p><b>Confianza del público</b>: porcentaje de encuestados que se fía de cada marca según el Digital News Report España 2026 (Universidad de Navarra y Reuters Institute). Mide la confianza de la gente, no la veracidad, y depende mucho de la ideología de quien responde. En ese informe, los medios regionales y locales en conjunto tienen un 54%, pero no hay datos de cada cabecera de Baleares.</p>
-    </details>
+    <p class="note"><button class="lnk" id="abrirAyuda2">Cómo se valora cada barra y de dónde salen los datos</button></p>
     <div class="opt"><label for="orden">Orden</label>
       <select id="orden"><option value="mix">Por importancia</option><option value="hora">Más reciente primero</option></select>
       <label for="limite">Noticias por portada</label>
@@ -188,10 +186,55 @@ button:disabled{opacity:.5}
   <div class="df"><span id="dcuenta" class="note"></span><button class="btn primary" data-close>Ver portada</button></div>
 </dialog>
 
+<dialog id="ayuda" aria-labelledby="ayt">
+  <div class="dh"><h2 id="ayt">Cómo se valora</h2><button class="btn" data-close>Cerrar</button></div>
+  <div class="db guia">
+    <p class="lead-in">La Portada no puntúa a nadie por su cuenta. Muestra valoraciones publicadas por terceros y cuenta cuántos medios publican cada historia. Esto es lo que significa cada cosa y de dónde sale.</p>
+
+    <h3>Sesgo político</h3>
+    <div class="ej"><div class="track"><span class="dot" style="left:36%"></span></div><div class="ends"><span>Izq.</span><span>Der.</span></div></div>
+    <p>Posición de izquierda a derecha según <b>Media Bias/Fact Check (MBFC)</b>, un sitio independiente de Estados Unidos que valora miles de medios. Usa una escala de −10 (izquierda) a +10 (derecha) basada en la selección de noticias, el lenguaje, las fuentes y las posiciones editoriales.</p>
+    <ul>
+      <li><b>Mínimo sesgo</b>: de −1,9 a +1,9.</li>
+      <li><b>Centroizquierda / centroderecha</b>: de 2 a 4,9 hacia cada lado.</li>
+      <li><b>Izquierda / derecha</b>: de 5 a 10.</li>
+    </ul>
+    <p>El punto relleno es la puntuación exacta de MBFC. El punto hueco aparece cuando MBFC solo publica la categoría: se coloca en el centro de esa franja.</p>
+
+    <h3>Rigor factual</h3>
+    <div class="ej"><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+    <p>También de MBFC. Valora si el medio publica información correcta, a partir de las verificaciones que ha suspendido, la calidad de sus fuentes, si corrige sus errores y su transparencia. Niveles: Bajo, Mixto, Mayormente fiable, Alto y Muy alto.</p>
+    <p>El sesgo y el rigor son cosas distintas: un medio puede tener una línea editorial clara y aun así ser riguroso con los hechos.</p>
+
+    <h3>Confianza del público</h3>
+    <div class="ej"><div class="pct"><i style="width:49%"></i></div></div>
+    <p>Porcentaje de encuestados que dice fiarse de cada marca, según el <b>Digital News Report España 2026</b> (Universidad de Navarra y Reuters Institute de Oxford). Mide la confianza de la gente, no la veracidad, y depende mucho de la ideología de quien responde. Solo existe para las marcas que incluye el informe.</p>
+
+    <h3>"Sin valoración"</h3>
+    <p>Ninguna de esas fuentes ha valorado el medio. Pasa con los de Baleares, los temáticos y algunos nacionales. No significa que sea poco fiable: solo que no hay un dato publicado. La app no se inventa notas.</p>
+
+    <h3>"En N medios" y el contraste</h3>
+    <p>La app compara los titulares y entradillas de las últimas 36 horas. Si dos noticias de medios distintos comparten bastantes palabras clave, las trata como la misma historia. Al abrir una noticia, el apartado <b>Contraste</b> te dice qué medios la cuentan y de qué lado son, y te enseña sus titulares para comparar enfoques.</p>
+    <p>Que muchos medios cuenten algo no lo hace cierto: a menudo todos repiten el mismo teletipo de una agencia. Sirve para ver la importancia de una historia y cómo la enfoca cada uno.</p>
+
+    <h3>Qué abre la portada</h3>
+    <p>Con el orden <b>Por importancia</b>, cada historia suma un punto por cada medio distinto que la publica, y pierde peso a medida que pasan las horas. Deportes y opinión cuentan menos. Las diez primeras van por importancia; el resto se intercala por medios para que ninguno acapare la página.</p>
+
+    <h3>Secciones</h3>
+    <p>Se deducen de la dirección de cada noticia (por ejemplo, <i>/deportes/</i> o <i>/economia/</i>) y de las categorías del RSS. Los medios de Baleares van a Baleares, salvo deportes y opinión. Las noticias que llegan "vía Google Noticias" no traen esa información y suelen acabar en España.</p>
+
+    <h3>Filtro de rigor</h3>
+    <p>En Mis medios puedes ocultar los medios por debajo de un nivel de rigor de MBFC. La confianza del público no cuenta para este filtro.</p>
+
+    <h3>Fuentes</h3>
+    <div class="acts"><button class="btn" data-web="https://mediabiasfactcheck.com/methodology/">Método de MBFC</button><button class="btn" data-web="https://www.unav.edu/web/digital-news-report">Digital News Report España</button></div>
+  </div>
+</dialog>
+
 <dialog id="rd" class="reader" aria-labelledby="rdt">
   <div class="dh"><span class="src" id="rdsrc"></span><button class="btn" data-close>Cerrar</button></div>
   <div class="db"><div class="img" id="rdimg"></div><h2 id="rdt"></h2><div class="meta" id="rdmeta"></div><p id="rdp"></p>
-  <div id="rdrate"></div><div id="rdcont" class="cont"></div>
+  <div id="rdrate"></div><div id="rdcont" class="cont"></div><p class="note"><button class="lnk" data-ayuda>Cómo se calcula esto</button></p>
   <p class="note">Aquí solo ves la entradilla que el propio medio publica en su RSS. La noticia se lee en su web, con su publicidad o su suscripción.</p>
   <div class="acts"><button class="btn primary" id="rdlink">Leer en el medio</button><button class="btn" data-close>Volver</button></div></div>
 </dialog>
@@ -460,6 +503,7 @@ function leer(id){const n=noticias[id];if(!n)return;const m=M[n.src];actual=n;
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,article');if(!t)return;
   if(t.id==='abrir'||t.id==='abrir2'){grupos();abrir($('#dlg'))}
+  else if(t.id==='abrirAyuda'||t.id==='abrirAyuda2'||t.dataset.ayuda!==undefined){abrir($('#ayuda'));$('#ayuda').scrollTop=0}
   else if(t.dataset.close!==undefined)cerrar(t.closest('dialog'));
   else if(t.id==='arriba')window.scrollTo({top:0,behavior:'smooth'});
   else if(t.id==='act')actualizar();
