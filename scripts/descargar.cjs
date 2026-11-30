@@ -63,6 +63,8 @@ async function primero(urls){let ult;for(const u of urls){try{return {txt:await 
   }}
   await Promise.all(Array.from({length:8},trabajador));
   fs.writeFileSync(path.join(OUT,'estado.json'),JSON.stringify(estado));
+  const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'2-digit',hour12:false}).format(new Date());
+  fs.writeFileSync(path.join(OUT,'edicion.json'),JSON.stringify({at:Date.now(),nombre:h<12?'mañana':'tarde'}));
   // imágenes de las noticias cuyo RSS no trae foto; reutiliza las de la publicación anterior
   let prev={};try{const r=await fetch(PAGINA+'feeds/imagenes.json?'+Date.now());if(r.ok)prev=await r.json()}catch(e){}
   const imgs={};const pend=[...new Set(sinImg)].filter(l=>{if(l in prev){imgs[l]=prev[l];return false}return true});

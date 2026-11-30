@@ -208,7 +208,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 <nav class="secs" id="secs" aria-label="Secciones"></nav>
 <div class="bar">
   <p class="note" id="edicion">Preparando tu edición…</p>
-  <div class="barr"><button class="btn" id="act">Actualizar</button></div>
+  <p class="note" id="proxima"></p>
 </div>
 <main id="main"><div class="empty"><h2>Montando tu portada</h2><p class="note" id="prog">Leyendo los RSS de tus medios…</p></div></main>
 </div>
@@ -304,6 +304,9 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
     <h3>Secciones</h3>
     <p>Se deducen de la dirección de cada noticia (por ejemplo, <i>/deportes/</i> o <i>/economia/</i>) y de las categorías del RSS. Los medios de Baleares van a Baleares, salvo deportes y opinión. Las noticias que llegan "vía Google Noticias" no traen esa información y suelen acabar en España.</p>
 
+    <h3>Ediciones</h3>
+    <p>Como un periódico impreso, La Portada sale dos veces al día: la <b>edición de mañana</b> hacia las 6:00, para el desayuno (lo que pasó ayer y por la noche, y la agenda del día), y la <b>edición de tarde</b> hacia las 17:00, a la salida del trabajo (lo principal de la jornada). Entre una y otra la portada no cambia: no hay que refrescar. Al final de la edición se indica cuándo sale la siguiente.</p>
+
     <h3>Buscador de actualidad</h3>
     <p>Escribe un tema o una pregunta ("¿qué pasa con el alquiler en Palma?"). La app busca las palabras importantes en los titulares y entradillas de las últimas 48 horas (una semana en los temáticos) de <b>tus medios</b> y de <b>los demás medios de la lista</b>, agrupa las noticias por historia y te enseña qué dice cada medio, con su ficha y su enlace.</p>
     <p>Si una historia la cuentan medios que no sigues y son de un lado que no aparece entre los tuyos, se marca como <b>Otra perspectiva</b>. No hay IA: la app no redacta respuestas ni resume, solo encuentra y ordena lo publicado. Si nadie de la lista lo cuenta, el botón final busca en Google Noticias, fuera de la lista y sin valoraciones.</p>
@@ -366,7 +369,7 @@ const NOMBRE_IDIOMA={es:'español',ca:'catalán',en:'inglés',fr:'francés',it:'
 let rigor=+LS.get('lp-rigor',0),confMin=+LS.get('lp-confmin',0),sinVal=LS.get('lp-sinval',true),quitados=new Set(LS.get('lp-quitados',[]));
 let orden=LS.get('lp-orden','mix'),limite=LS.get('lp-limite',25),fondo=LS.get('lp-fondo','light');
 let estado=LS.get('lp-estado',{}); // id -> {ok, n, err}
-let noticias=[],edicion=LS.get('lp-edicion',0);
+let noticias=[],edicion=LS.get('lp-edicion',0),edNombre=LS.get('lp-ednombre','');
 let sec='todo',q='',actual=null,cargando=false;
 
 const $=s=>document.querySelector(s);
@@ -483,13 +486,16 @@ async function leerMedio2(m){
   m._u=via?'':res.u;m._via=via;m._inter=inter;
   return l;
 }
+// edición publicada por el servidor (mañana o tarde)
+async function edicionPublicada(){try{const r=await fetch('feeds/edicion.json?'+Date.now(),{cache:'no-store'});return r.ok?await r.json():{}}catch(e){return {}}}
+let edServ={};
 async function actualizar(){
   if(cargando)return;cargando=true;estadoWeb=null;IMGS=null;
   try{
-$('#act').disabled=true;
+  edServ=await edicionPublicada();
   const ids=[...activos];let hechos=0;const todas=[];
   const pr=()=>{const e=$('#prog');if(e)e.textContent=`Leyendo los RSS de tus medios… ${hechos} de ${ids.length}`};pr();
-  $('#edicion').textContent='Actualizando…';
+  $('#edicion').textContent='Preparando la edición…';
   const cola=ids.slice();
   async function trabajador(){while(cola.length){const id=cola.shift(),m=M[id];
     try{const l=await leerMedio(m);todas.push(...l);estado[id]={ok:true,n:l.length,at:Date.now(),u:m._u,via:m._via,inter:m._inter}}
@@ -499,12 +505,12 @@ $('#act').disabled=true;
   // conserva noticias de medios que han fallado esta vez
   const fallidos=new Set(ids.filter(id=>!estado[id].ok));
   noticias.filter(n=>fallidos.has(n.src)).forEach(n=>todas.push(n));
-  noticias=agrupar(todas);edicion=Date.now();
+  noticias=agrupar(todas);edicion=edServ.at||Date.now();edNombre=edServ.nombre||'';LS.set('lp-ednombre',edNombre);
   LS.set('lp-cache',noticias.map(({id,...r})=>r));LS.set('lp-edicion',edicion);LS.set('lp-estado',estado);
-  cargando=false;$('#act').disabled=false;pintar();if($('#dlg').open)grupos();
+  cargando=false;pintar();if($('#dlg').open)grupos();
   }catch(e){
-    console.error(e);$('#edicion').textContent='No se pudo preparar la edición: '+(e.message||e)+'. Pulsa Actualizar.';
-  }finally{cargando=false;$('#act').disabled=false;try{pintar()}catch(e){$('#main').innerHTML='<div class="empty"><h2>Algo ha fallado</h2><p class="note">'+esc(e.message||e)+'</p></div>'}}
+    console.error(e);$('#edicion').textContent='No se pudo preparar la edición: '+(e.message||e)+'. Cierra y vuelve a abrir la web.';
+  }finally{cargando=false;try{pintar()}catch(e){$('#main').innerHTML='<div class="empty"><h2>Algo ha fallado</h2><p class="note">'+esc(e.message||e)+'</p></div>'}}
 }
 
 // ---------- Agrupar la misma historia en varios medios ----------
@@ -637,14 +643,18 @@ function masLeidos(){
   const top=Object.entries(lect).filter(([k])=>M[k]).sort((a,b)=>b[1]-a[1]).slice(0,3);
   if(!top.length)return `<p>Cuando abras noticias, aquí verás qué medios lees más.</p>`;
   return `<ul class="top">${top.map(([k,v])=>`<li><div><b>${esc(M[k].n)}</b> <span>${v} ${v===1?'noticia':'noticias'}</span></div><button class="btn" data-web="${esc(urlWeb(M[k]))}">Apoyarlo</button></li>`).join('')}</ul><p class="note">Si lees a menudo un medio, una suscripción o una donación es lo que le permite seguir haciéndolo.</p>`}
+const horaMadrid=d=>+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'2-digit',hour12:false}).format(d);
+function proxima(){const h=horaMadrid(new Date());return h<6?'hoy a las 6:00':h<17?'hoy a las 17:00':'mañana a las 6:00'}
 function pintar(){
-  $('#fecha').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
+  $('#fecha').textContent=new Date(edicion||Date.now()).toLocaleDateString('es-ES',{timeZone:'Europe/Madrid',weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
   $('#secs').innerHTML=SECS.map(s=>`<button data-sec="${s[0]}" aria-pressed="${s[0]===sec}">${s[1]}</button>`).join('');
-  if(!cargando)$('#edicion').textContent=edicion?`Edición de las ${new Date(edicion).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} · ${activos.size} medios`:'';
+  if(!cargando&&edicion){const f=new Date(edicion).toLocaleDateString('es-ES',{timeZone:'Europe/Madrid',weekday:'long',day:'numeric',month:'long'});
+    $('#edicion').textContent=`Edición de ${edNombre||(horaMadrid(new Date(edicion))<12?'mañana':'tarde')} · ${f} · ${activos.size} medios`;
+    $('#proxima').textContent='Próxima edición: '+proxima()}
   $('#dcuenta').textContent=`${activos.size} medios activos`+(quitados.size?` · ${quitados.size} desmarcados por el filtro`:'');
   const m=$('#main');
   if(!activos.size){m.innerHTML=`<div class="empty"><h2>No hay medios elegidos</h2><p class="note">Activa al menos uno para montar tu portada.</p><p><button class="btn primary" id="abrir2">Elegir medios</button></p></div>`;return}
-  if(!noticias.length){if(!cargando)m.innerHTML=`<div class="empty"><h2>Sin noticias</h2><p class="note">No se ha podido leer ningún medio. Comprueba la conexión y pulsa Actualizar.</p></div>`;return}
+  if(!noticias.length){if(!cargando)m.innerHTML=`<div class="empty"><h2>Sin noticias</h2><p class="note">No se ha podido leer ningún medio. Comprueba la conexión y vuelve a abrir la web.</p></div>`;return}
   if(busqueda){pintarBusqueda(m);return}
   const l=lista();
   if(!l.length){m.innerHTML=`<div class="empty"><h2>Nada por aquí</h2><p class="note">Ninguno de tus medios tiene noticias en esta sección.</p></div>`;return}
@@ -654,7 +664,7 @@ function pintar(){
   ${grid.length?`<section class="grid">${grid.map(n=>art(n,'h3',true,true)).join('')}</section>`:''}
   ${excl.length?`<section class="excl"><h4>Solo en…</h4><p class="note">Información propia que, de momento, solo publica un medio de los que sigues.</p><div class="exg">${excl.map(n=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}"><div class="meta"><span class="src">Solo en ${esc(M[n.src].n)}</span><time>${hace(n)}</time></div><h3>${enlace(n)}</h3></article>`).join('')}</div></section>`:''}
   ${mas.length?`<section class="more"><h4>Más noticias</h4><ol>${mas.map(n=>`<li>${art(n,'h3',false,false)}</li>`).join('')}</ol></section>`:''}
-  <section class="end"><div><h4>Ya estás al día</h4><p>${l.length} noticias de ${new Set(l.map(n=>n.src)).size} medios. No hay más portada: hasta la próxima edición.</p><button class="btn" id="arriba">Volver arriba</button></div>
+  <section class="end"><div><h4>Fin de la edición</h4><p>${l.length} noticias de ${new Set(l.map(n=>n.src)).size} medios. La próxima edición sale ${proxima()}.</p><button class="btn" id="arriba">Volver arriba</button></div>
   <div><h4>Tu dieta informativa</h4>${dieta()}<h4 class="h4b">Tus medios más leídos</h4>${masLeidos()}</div></section>`;
 }
 function estadoMedio(m){if(quitados.has(m.id))return `<span class="st">Desmarcado por ${idiomas.has(idioma(m))?'el filtro de fiabilidad':'el filtro de idioma'}</span>`;const e=estado[m.id];if(!e)return '';return e.ok?`<span class="st ok">${e.n} noticias${e.inter?` (${e.inter} de Internacional)`:''}${e.via==='google'?' · vía Google Noticias':''}</span>`:`<span class="st err">No carga: ${esc(e.err)}</span>`}
@@ -789,12 +799,11 @@ $('#fondo').addEventListener('change',e=>{fondo=e.target.value;LS.set('lp-fondo'
 if(Cap.App&&Cap.App.addListener)Cap.App.addListener('backButton',()=>{
   const d=[...document.querySelectorAll('dialog')].find(x=>x.open);
   if(d)cerrar(d);else if(sec!=='todo'){sec='todo';pintar()}else Cap.App.exitApp()});
-// al volver a la app tras más de 30 min, nueva edición
-if(Cap.App&&Cap.App.addListener)Cap.App.addListener('resume',()=>{if(Date.now()-edicion>30*60e3)actualizar()});
-
-// arranque: muestra la última edición guardada y, si tiene más de 30 min, prepara una nueva
+// arranque: muestra la edición guardada; solo se cambia cuando hay una edición nueva publicada
 try{noticias=agrupar(LS.get('lp-cache',[]));pintar()}catch(e){console.error(e);noticias=[];LS.set('lp-cache',[])}
-if(!noticias.length||Date.now()-edicion>30*60e3)actualizar();
+async function comprobarEdicion(){const e=await edicionPublicada();if(!noticias.length||(e.at&&e.at!==edicion))actualizar()}
+comprobarEdicion();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)comprobarEdicion()});
 }
 
 </script>
