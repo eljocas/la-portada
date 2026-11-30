@@ -186,6 +186,14 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 .ficha{width:min(560px,100vw)}.ficha h2{font-size:24px;line-height:1.15;margin:4px 0 6px}.fil{color:inherit;text-decoration:none}.fil span{color:var(--acc)}
 .ficha h4{font:700 18px/1.2 Newsreader,Georgia,serif;margin:18px 0 6px}.ficha .rate{max-width:340px}
 @media(max-width:600px){.ficha{margin:auto auto 0;max-height:85vh}}
+.buscador{display:flex;gap:8px;padding:12px 0 4px}.buscador input{flex:1;font-size:16px;min-height:48px;border:1px solid var(--ink);border-radius:999px;padding:0 18px;background:var(--bg);color:var(--ink)}
+.bcab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0 4px}.bcab h2{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1}
+.bres{margin:0 0 6px}
+.bgrupo{border-top:1px solid var(--rule);padding:18px 0}.bgrupo h3{font-size:24px;margin:0 0 4px}.bgrupo h4{font:600 14px/1.2 Inter,sans-serif;margin:14px 0 2px;color:var(--soft)}
+.snip{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+.dot.ajeno{background:var(--bg);border-color:var(--soft)}
+.persp{font-size:12px;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:1px 8px;margin-left:6px}
+.gfuera{margin:20px 0 4px}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
@@ -196,10 +204,11 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
   <h1>La Portada</h1>
   <p class="tag">Tus medios, en una sola primera página</p>
 </header>
+<form class="buscador" id="buscador" role="search"><input type="search" id="q" placeholder="Busca un tema de actualidad: vivienda en Palma, elecciones…" aria-label="Buscar en la actualidad" enterkeyhint="search"><button class="btn primary">Buscar</button></form>
 <nav class="secs" id="secs" aria-label="Secciones"></nav>
 <div class="bar">
   <p class="note" id="edicion">Preparando tu edición…</p>
-  <div class="barr"><button class="btn" id="act">Actualizar</button><input type="search" id="q" placeholder="Buscar en la portada" aria-label="Buscar"></div>
+  <div class="barr"><button class="btn" id="act">Actualizar</button></div>
 </div>
 <main id="main"><div class="empty"><h2>Montando tu portada</h2><p class="note" id="prog">Leyendo los RSS de tus medios…</p></div></main>
 </div>
@@ -294,6 +303,10 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 
     <h3>Secciones</h3>
     <p>Se deducen de la dirección de cada noticia (por ejemplo, <i>/deportes/</i> o <i>/economia/</i>) y de las categorías del RSS. Los medios de Baleares van a Baleares, salvo deportes y opinión. Las noticias que llegan "vía Google Noticias" no traen esa información y suelen acabar en España.</p>
+
+    <h3>Buscador de actualidad</h3>
+    <p>Escribe un tema o una pregunta ("¿qué pasa con el alquiler en Palma?"). La app busca las palabras importantes en los titulares y entradillas de las últimas 48 horas (una semana en los temáticos) de <b>tus medios</b> y de <b>los demás medios de la lista</b>, agrupa las noticias por historia y te enseña qué dice cada medio, con su ficha y su enlace.</p>
+    <p>Si una historia la cuentan medios que no sigues y son de un lado que no aparece entre los tuyos, se marca como <b>Otra perspectiva</b>. No hay IA: la app no redacta respuestas ni resume, solo encuentra y ordena lo publicado. Si nadie de la lista lo cuenta, el botón final busca en Google Noticias, fuera de la lista y sin valoraciones.</p>
 
     <h3>Idioma y traducción</h3>
     <p>Cada medio tiene su idioma (se ve con una etiqueta como EN o CA). En Mis medios puedes desmarcar los idiomas que no quieras y la app quita esos medios de tu lista. En las noticias en otro idioma, el botón <b>Leer traducida</b> abre la noticia del medio traducida al español con Google Traductor.</p>
@@ -565,7 +578,6 @@ function relevancia(n){const c=fuentes(versiones(n)).size;const h=(Date.now()-(n
   let r=c/(1+h/6);if(n.sec==='deportes')r*=0.4;if(n.sec==='opinion')r*=0.3;return r}
 function lista(){
   let l=noticias.filter(n=>visible(n.src)&&(sec==='todo'||n.sec===sec));
-  if(q){const k=q.toLowerCase();l=l.filter(n=>(n.t+' '+n.p+' '+M[n.src].n).toLowerCase().includes(k))}
   l.sort((a,b)=>(b.t0||0)-(a.t0||0));
   // una pieza por historia: la versión más reciente, mejor si tiene foto
   const por={};l.forEach(n=>{const x=por[n.h];if(!x||(!x.img&&n.img&&(x.t0||0)-(n.t0||0)<3*3600e3))por[n.h]=n});
@@ -633,10 +645,11 @@ function pintar(){
   const m=$('#main');
   if(!activos.size){m.innerHTML=`<div class="empty"><h2>No hay medios elegidos</h2><p class="note">Activa al menos uno para montar tu portada.</p><p><button class="btn primary" id="abrir2">Elegir medios</button></p></div>`;return}
   if(!noticias.length){if(!cargando)m.innerHTML=`<div class="empty"><h2>Sin noticias</h2><p class="note">No se ha podido leer ningún medio. Comprueba la conexión y pulsa Actualizar.</p></div>`;return}
+  if(busqueda){pintarBusqueda(m);return}
   const l=lista();
-  if(!l.length){m.innerHTML=`<div class="empty"><h2>Nada por aquí</h2><p class="note">Ninguno de tus medios tiene noticias${q?' con esa búsqueda':' en esta sección'}.</p></div>`;return}
+  if(!l.length){m.innerHTML=`<div class="empty"><h2>Nada por aquí</h2><p class="note">Ninguno de tus medios tiene noticias en esta sección.</p></div>`;return}
   const [a,...r]=l,side=r.slice(0,3),grid=r.slice(3,9),mas=r.slice(9);
-  const excl=sec==='todo'&&!q?exclusivas(l.slice(0,9)):[];
+  const excl=sec==='todo'?exclusivas(l.slice(0,9)):[];
   m.innerHTML=`<section class="front"><div class="lead">${art(a,'h2',true,true)}</div><div class="side">${side.map((n,i)=>art(n,'h3',true,i===0)).join('')}</div></section>
   ${grid.length?`<section class="grid">${grid.map(n=>art(n,'h3',true,true)).join('')}</section>`:''}
   ${excl.length?`<section class="excl"><h4>Solo en…</h4><p class="note">Información propia que, de momento, solo publica un medio de los que sigues.</p><div class="exg">${excl.map(n=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}"><div class="meta"><span class="src">Solo en ${esc(M[n.src].n)}</span><time>${hace(n)}</time></div><h3>${enlace(n)}</h3></article>`).join('')}</div></section>`:''}
@@ -660,7 +673,71 @@ function cerrar(d){try{d.close()}catch(e){d.removeAttribute('open')}}
 function abrirWeb(url){if(Cap.Browser&&Cap.Browser.open)Cap.Browser.open({url}).catch(()=>{location.href=url});else window.open(url,'_blank')}
 function marcarLeida(n){if(!n)return;leidos.add(n.link);LS.set('lp-leidos',[...leidos].slice(-600));lect[n.src]=(lect[n.src]||0)+1;LS.set('lp-lect',lect)}
 
+// ---------- Buscador de actualidad (sin IA) ----------
+// Busca el tema en tus medios y en los demás medios de la lista, agrupa por historia
+// y enseña qué dice cada uno. Las noticias de medios que no sigues se cargan al buscar.
+let busqueda=null,otras=[],otrasEd=0,cargandoOtras=false;
+const PREG=new Set('que qué quien quién quienes como cómo cuando cuándo donde dónde cual cuál cuales cuáles cuanto cuánto por porque pasa pasado paso ocurre ocurrido dicen dice sobre hoy ultimo último ultima última noticias noticia actualidad hay han ha esta está estan están sido the what who why how'.split(' '));
+const normal=w=>w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/(es|s)$/,'');
+const palabrasBusqueda=q=>[...new Set(q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñç ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!VACIAS.has(w)&&!PREG.has(w)).map(w=>w.replace(/(es|s)$/,'')))];
+const raices=t=>new Set(t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñç ]/g,' ').split(/\s+/).filter(w=>w.length>2).map(w=>w.replace(/(es|s)$/,'')));
+async function cargarOtras(){
+  if(cargandoOtras||(otras.length&&otrasEd===edicion))return;cargandoOtras=true;
+  const ids=Object.keys(M).filter(k=>!activos.has(k)&&!M[k].propio&&pasaFiltro(M[k]));const res=[];
+  const cola=ids.slice();
+  async function t(){while(cola.length){const m=M[cola.shift()];try{res.push(...await leerMedio(m))}catch(e){}}}
+  await Promise.all(Array.from({length:6},t));
+  otras=res;otrasEd=edicion;cargandoOtras=false;
+}
+async function buscar(q){
+  q=q.trim();if(!q){busqueda=null;pintar();return}
+  busqueda={q,listo:false};pintar();window.scrollTo(0,0);
+  await cargarOtras();
+  const pal=palabrasBusqueda(q);
+  if(!pal.length){busqueda={q,listo:true,grupos:[],pal};pintar();return}
+  const necesarias=pal.length>=4?Math.ceil(pal.length*0.5):pal.length===3?2:1;
+  const base=agrupar([...noticias,...otras].map(n=>({...n})));
+  const res=[];
+  base.forEach(n=>{const rt=raices(n.t),rp=raices(n.p);let s=0,c=0;
+    const casa=(x,w)=>x.startsWith(w)||(x.length>=4&&w.startsWith(x))||(x.length>=5&&w.length>=5&&x.slice(0,5)===w.slice(0,5));
+    pal.forEach(w=>{const enT=[...rt].some(x=>casa(x,w)),enP=[...rp].some(x=>casa(x,w));if(enT||enP)c++;s+=enT?3:enP?1:0});
+    if(c>=necesarias){n._s=s;res.push(n)}});
+  const g={};res.forEach(n=>(g[n.h]=g[n.h]||[]).push(n));
+  // añade al grupo las demás versiones de la misma historia aunque no contengan las palabras
+  base.forEach(n=>{if(g[n.h]&&!g[n.h].includes(n))g[n.h].push(n)});
+  const grupos=Object.values(g).map(vs=>{vs.sort((a,b)=>(visible(b.src)-visible(a.src))||((b.t0||0)-(a.t0||0)));
+    const meds=new Set(vs.map(v=>v.src)).size;const s=Math.max(...vs.map(v=>v._s||0));const rec=Math.max(...vs.map(v=>v.t0||0));
+    return {vs,meds,score:s+Math.log2(1+meds)*2+(rec?Math.max(0,3-(Date.now()-rec)/864e5):0)}}).sort((a,b)=>b.score-a.score).slice(0,8);
+  busqueda={q,listo:true,grupos,pal};pintar();
+}
+function versionHtml(v){const m=M[v.src];
+  return `<li><a class="ver sl" href="${esc(v.link)}" target="_blank" rel="noopener" data-link="${esc(v.link)}" data-src="${v.src}"><span class="src">${esc(m.n)}</span> ${ficha(m)} ${v.sec==='opinion'?'<span class="op">Opinión</span>':''}${v.ag?`<span class="agt">Con ${esc(v.ag)}</span>`:''} <time>${hace(v)}</time><b>${esc(v.t)}</b>${v.p?`<span class="snip">${esc(v.p.length>170?v.p.slice(0,167).replace(/\s\S*$/,'')+'…':v.p)}</span>`:''}</a></li>`}
+function pintarBusqueda(m){
+  const b=busqueda;
+  const cab=`<div class="bcab"><h2>«${esc(b.q)}»</h2><button class="btn" id="cerrarBusqueda">Volver a la portada</button></div>`;
+  const google=`<p class="gfuera"><a class="btn" href="https://news.google.com/search?q=${encodeURIComponent(b.q)}&hl=es&gl=ES&ceid=ES:es" target="_blank" rel="noopener">Buscar en otras fuentes (Google Noticias) ↗</a></p><p class="note">Fuera de tu lista no hay valoraciones de los medios: fíjate en quién lo publica.</p>`;
+  if(!b.listo){m.innerHTML=cab+`<div class="empty"><p class="note">Buscando en tus medios y en el resto de la lista…</p></div>`;return}
+  if(!b.grupos.length){m.innerHTML=cab+`<div class="empty"><h3>Ningún medio de la lista habla de esto en los últimos días</h3><p class="note">Prueba con otras palabras o búscalo fuera.</p></div>`+google;return}
+  const enTuyos=b.grupos.filter(g=>g.vs.some(v=>visible(v.src))).length;
+  m.innerHTML=cab+`<p class="note bres">${b.grupos.length} ${b.grupos.length===1?'historia':'historias'}${enTuyos<b.grupos.length?` · ${b.grupos.length-enTuyos} solo en medios que no sigues`:''}. Las noticias se abren en la web de cada medio.</p>`+
+  b.grupos.map(g=>{
+    const tuyos=g.vs.filter(v=>visible(v.src)),ajenos=g.vs.filter(v=>!visible(v.src));
+    const ladosT=new Set(tuyos.map(v=>lado(M[v.src])).filter(Boolean));
+    const perspectiva=ajenos.filter(v=>{const l=lado(M[v.src]);return l&&!ladosT.has(l)});
+    const vsUnicos=[];const vistos=new Set();g.vs.forEach(v=>{if(!vistos.has(v.src)){vistos.add(v.src);vsUnicos.push(v)}});
+    const c=contraste(vsUnicos),L=[...c.lados].map(x=>LADO[x]);
+    const p=g.vs[0];
+    return `<section class="bgrupo"><h3>${esc(p.t)}</h3>
+     <p class="note">${c.n} ${c.n===1?'medio':'medios'}${c.indep<c.n?` · ${c.indep} ${c.indep===1?'fuente':'fuentes'} independientes`:''}${L.length?` · ${L.join(', ')}`:''}</p>
+     ${c.meds.some(x=>x.b)?`<div class="track wide">${c.meds.filter(x=>x.b).map(x=>`<span class="dot${x.bn!=null?'':' aprox'}${visible(x.id)?'':' ajeno'}" style="left:${50+(x.bn!=null?x.bn:BIAS[x.b][1])*5}%" title="${esc(x.n)}"></span>`).join('')}</div><div class="ends"><span>Izq.</span><span>Der.</span></div>`:''}
+     ${tuyos.length?`<h4>En tus medios</h4><ul class="vers">${dedup(tuyos).map(versionHtml).join('')}</ul>`:`<p class="note">Ninguno de tus medios la cuenta.</p>`}
+     ${ajenos.length?`<h4>En medios que no sigues${perspectiva.length?` <span class="persp">Otra perspectiva</span>`:''}</h4>${perspectiva.length?`<p class="note">La cuentan medios de ${[...new Set(perspectiva.map(v=>LADO[lado(M[v.src])]))].join(' y ')}, un enfoque que no aparece entre los tuyos.</p>`:''}<ul class="vers">${dedup(ajenos).map(versionHtml).join('')}</ul>`:''}
+    </section>`}).join('')+google;
+}
+const dedup=vs=>{const s=new Set();return vs.filter(v=>s.has(v.src)?false:(s.add(v.src),true))};
+
 document.addEventListener('click',e=>{
+  const sl=e.target.closest('a.sl');if(sl){leidos.add(sl.dataset.link);LS.set('lp-leidos',[...leidos].slice(-600));lect[sl.dataset.src]=(lect[sl.dataset.src]||0)+1;LS.set('lp-lect',lect);return}
   const a=e.target.closest('a[data-leer]');
   if(a){const n=noticias[+a.dataset.leer];marcarLeida(n);
     // en la app nativa los enlaces externos se abren con el navegador del sistema
@@ -670,11 +747,12 @@ document.addEventListener('click',e=>{
   if(t.id==='abrir'||t.id==='abrir2'){grupos();abrir($('#dlg'))}
   else if(t.id==='abrirAyuda'||t.id==='abrirAyuda2'||t.dataset.ayuda!==undefined){if($('#ficha').open)cerrar($('#ficha'));abrir($('#ayuda'));$('#ayuda').scrollTop=0}
   else if(t.dataset.close!==undefined)cerrar(t.closest('dialog'));
+  else if(t.id==='cerrarBusqueda'){busqueda=null;$('#q').value='';pintar();window.scrollTo(0,0)}
   else if(t.dataset.ficha!==undefined)abrirFicha(+t.dataset.ficha);
   else if(t.id==='arriba')window.scrollTo({top:0,behavior:'smooth'});
   else if(t.id==='act')actualizar();
   else if(t.dataset.web)abrirWeb(t.dataset.web);
-  else if(t.dataset.sec){sec=t.dataset.sec;pintar();window.scrollTo(0,0)}
+  else if(t.dataset.sec){sec=t.dataset.sec;busqueda=null;$('#q').value='';pintar();window.scrollTo(0,0)}
   else if(t.dataset.m){const k=t.dataset.m,nuevo=!activos.has(k);quitados.delete(k);LS.set('lp-quitados',[...quitados]);nuevo?activos.add(k):activos.delete(k);guardarActivos();if(nuevo&&!noticias.some(n=>n.src===k))unMedio(k)}
   else if(t.dataset.grp){const g=GRUPOS.find(x=>x.id===t.dataset.grp),on=g.medios.every(x=>activos.has(x[0]));g.medios.forEach(x=>quitados.delete(x[0]));LS.set('lp-quitados',[...quitados]);g.medios.forEach(x=>on?activos.delete(x[0]):activos.add(x[0]));guardarActivos();if(!on)actualizar()}
   else if(t.dataset.rss){const m=M[t.dataset.rss];editarRss(m,t)}
@@ -695,7 +773,8 @@ $('#nuevo').addEventListener('submit',e=>{e.preventDefault();const n=$('#nn').va
   let web='';try{web=new URL(u).hostname.replace(/^www\./,'')}catch(x){return}
   const id='x'+Date.now().toString(36);LS.set('lp-extra',[...LS.get('lp-extra',[]),{id,n,web,rss:u}]);
   cargarMedios();activos.add(id);$('#nn').value='';$('#nu').value='';guardarActivos();unMedio(id)});
-$('#q').addEventListener('input',e=>{q=e.target.value.trim();pintar()});
+$('#buscador').addEventListener('submit',e=>{e.preventDefault();$('#q').blur();buscar($('#q').value)});
+$('#q').addEventListener('search',e=>{if(!e.target.value){busqueda=null;pintar()}});
 $('#orden').value=orden;$('#limite').value=String(limite);$('#fondo').value=fondo;
 $('#orden').addEventListener('change',e=>{orden=e.target.value;LS.set('lp-orden',orden);pintar()});
 $('#limite').addEventListener('change',e=>{limite=+e.target.value;LS.set('lp-limite',limite);pintar()});
