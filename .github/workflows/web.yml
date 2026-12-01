@@ -1,8 +1,9 @@
 name: Web (iPad y navegador)
 
 # Dos ediciones al día, como un periódico: mañana (6:00) y tarde (17:00), hora de Madrid.
-# Las horas en UTC cubren el horario de invierno y el de verano; solo sigue la que cae
-# a las 5:40 o las 16:40 en Madrid (la publicación tarda unos minutos).
+# Las horas en UTC cubren el horario de invierno y el de verano. Si GitHub retrasa la
+# tarea, se acepta hasta una hora de retraso; si ya hay una edición de hace menos de
+# 3 horas, no se repite.
 on:
   push:
     branches: [main]
@@ -31,7 +32,12 @@ jobs:
         run: |
           H=$(TZ=Europe/Madrid date +%H)
           echo "Hora en Madrid: $H"
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$H" != "05" ] && [ "$H" != "16" ]; then echo "salta=1" >> "$GITHUB_OUTPUT"; fi
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            case "$H" in 05|06|16|17) ;; *) echo "salta=1" >> "$GITHUB_OUTPUT" ;; esac
+            AT=$(curl -fsS "https://eljocas.github.io/la-portada/feeds/edicion.json?$(date +%s)" | sed -n 's/.*"at":\([0-9]*\).*/\1/p')
+            echo "Última edición (ms): $AT"
+            if [ -n "$AT" ] && [ $(( $(date +%s) - AT / 1000 )) -lt 10800 ]; then echo "salta=1" >> "$GITHUB_OUTPUT"; fi
+          fi
       - if: steps.hora.outputs.salta != '1'
         uses: actions/checkout@v4
       - if: steps.hora.outputs.salta != '1'
