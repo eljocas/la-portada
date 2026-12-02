@@ -1,14 +1,13 @@
 name: Web (iPad y navegador)
 
 # Dos ediciones al día, como un periódico: mañana (6:00) y tarde (17:00), hora de Madrid.
-# Las horas en UTC cubren el horario de invierno y el de verano. Si GitHub retrasa la
-# tarea, se acepta hasta una hora de retraso; si ya hay una edición de hace menos de
-# 3 horas, no se repite.
+# GitHub retrasa o se salta a menudo las tareas programadas, así que se intenta cada hora
+# y scripts/toca.cjs publica la edición pendiente solo si aún no está publicada.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '40 3,4,14,15 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -27,23 +26,14 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - id: hora
         name: ¿Toca edición?
         run: |
-          H=$(TZ=Europe/Madrid date +%H)
-          echo "Hora en Madrid: $H"
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            case "$H" in 05|06|16|17) ;; *) echo "salta=1" >> "$GITHUB_OUTPUT" ;; esac
-            AT=$(curl -fsS "https://eljocas.github.io/la-portada/feeds/edicion.json?$(date +%s)" | sed -n 's/.*"at":\([0-9]*\).*/\1/p')
-            echo "Última edición (ms): $AT"
-            if [ -n "$AT" ] && [ $(( $(date +%s) - AT / 1000 )) -lt 10800 ]; then echo "salta=1" >> "$GITHUB_OUTPUT"; fi
-          fi
-      - if: steps.hora.outputs.salta != '1'
-        uses: actions/checkout@v4
-      - if: steps.hora.outputs.salta != '1'
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then node scripts/toca.cjs; fi
       - name: Preparar la web
         if: steps.hora.outputs.salta != '1'
         run: |
@@ -55,7 +45,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
             node scripts/conservar.cjs site/feeds || node scripts/descargar.cjs site/feeds
           else
-            node scripts/descargar.cjs site/feeds
+            EDICION="${{ steps.hora.outputs.nombre }}" node scripts/descargar.cjs site/feeds
           fi
       - if: steps.hora.outputs.salta != '1'
         uses: actions/configure-pages@v5
