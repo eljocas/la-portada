@@ -658,13 +658,18 @@ function masLeidos(){
   if(!top.length)return `<p>Cuando abras noticias, aquí verás qué medios lees más.</p>`;
   return `<ul class="top">${top.map(([k,v])=>`<li><div><b>${esc(M[k].n)}</b> <span>${v} ${v===1?'noticia':'noticias'}</span></div><button class="btn" data-web="${esc(urlWeb(M[k]))}">Apoyarlo</button></li>`).join('')}</ul><p class="note">Si lees a menudo un medio, una suscripción o una donación es lo que le permite seguir haciéndolo.</p>`}
 const horaMadrid=d=>+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'2-digit',hour12:false}).format(d);
+// hora (ms) de la última edición que debería haber salido: hoy 6:00 / 17:00 o ayer 17:00 (Madrid)
+function ultimaPrevista(){const now=new Date();const off=(()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(now).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-now.getTime()})();
+  const loc=new Date(now.getTime()+off);const t=(d,h)=>Date.UTC(loc.getUTCFullYear(),loc.getUTCMonth(),loc.getUTCDate()-d,h)-off;
+  return [t(1,17),t(0,6),t(0,17)].filter(x=>x<=now.getTime()).pop()}
 function proxima(){const h=horaMadrid(new Date());return h<6?'hoy a las 6:00':h<17?'hoy a las 17:00':'mañana a las 6:00'}
 function pintar(){
   $('#fecha').textContent=new Date(edicion||Date.now()).toLocaleDateString('es-ES',{timeZone:'Europe/Madrid',weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
   $('#secs').innerHTML=SECS.map(s=>`<button data-sec="${s[0]}" aria-pressed="${s[0]===sec}">${s[1]}</button>`).join('');
   if(!cargando&&edicion){const f=new Date(edicion).toLocaleDateString('es-ES',{timeZone:'Europe/Madrid',weekday:'long',day:'numeric',month:'long'});
     $('#edicion').textContent=`Edición de ${edNombre||(horaMadrid(new Date(edicion))<12?'mañana':'tarde')} · ${f} · ${activos.size} medios`;
-    $('#proxima').textContent='Próxima edición: '+proxima()}
+    const prev=ultimaPrevista();
+    $('#proxima').textContent=edicion<prev-30*60e3?`La edición de las ${horaMadrid(new Date(prev))}:00 llega con retraso; se cargará sola cuando salga.`:'Próxima edición: '+proxima()}
   $('#dcuenta').textContent=`${activos.size} medios activos`+(quitados.size?` · ${quitados.size} desmarcados por el filtro`:'');
   const m=$('#main');
   if(!activos.size){m.innerHTML=`<div class="empty"><h2>No hay medios elegidos</h2><p class="note">Activa al menos uno para montar tu portada.</p><p><button class="btn primary" id="abrir2">Elegir medios</button></p></div>`;return}
