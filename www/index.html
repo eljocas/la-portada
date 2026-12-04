@@ -322,7 +322,9 @@ const FACT={VH:['Muy alto',5],H:['Alto',4],MF:['Mayormente fiable',3],M:['Mixto'
 const SECS=[['todo','Portada'],['espana','España'],['internacional','Internacional'],['baleares','Baleares'],['economia','Economía'],['sociedad','Sociedad'],['opinion','Opinión'],['cultura','Cultura'],['deportes','Deportes'],['ciencia','Ciencia y Tecnología']];
 const TEMA={'tecnología':'ciencia','ciencia':'ciencia','cultura':'cultura','música':'cultura','arquitectura':'cultura'};
 // por defecto: medios en español con rigor Alto o Muy alto (MBFC) o, si no tienen, más del 50 % de confianza del público
-const porDefecto=m=>(LANG[m.id]||'es')==='es'&&(m.f?FACT[m.f][1]>=4:(CONF[m.id]||0)>50);
+// más los dos grandes diarios de Mallorca, que no tienen valoración
+const LOCALES=['dm','uh'];
+const porDefecto=m=>LOCALES.includes(m.id)||((LANG[m.id]||'es')==='es'&&(m.f?FACT[m.f][1]>=4:(CONF[m.id]||0)>50));
 
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const M={};
@@ -340,6 +342,7 @@ cargarMedios();
 let activos=new Set((LS.get('lp-medios',null)||Object.values(M).filter(porDefecto).map(m=>m.id)).filter(k=>M[k]));
 if(!LS.get('lp-v2',false)){['bbc','guardian','nyt','lemonde','corriere','reuters'].forEach(k=>activos.delete(k));['bbcmundo','france24','dw'].forEach(k=>activos.add(k));LS.set('lp-medios',[...activos]);LS.set('lp-v2',true)}
 if(!LS.get('lp-v4',false)){activos=new Set(Object.values(M).filter(porDefecto).map(m=>m.id));LS.set('lp-medios',[...activos]);LS.set('lp-v2',true);LS.set('lp-v3',true);LS.set('lp-v4',true)}
+if(!LS.get('lp-v5',false)){LOCALES.forEach(k=>activos.add(k));LS.set('lp-medios',[...activos]);LS.set('lp-v5',true)}
 if(!LS.get('lp-v3',false)){activos.add('eldiariobal');LS.set('lp-medios',[...activos]);LS.set('lp-v3',true)}
 let leidos=new Set(LS.get('lp-leidos',[]));
 let lect=LS.get('lp-lect',{});
