@@ -194,6 +194,9 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 .dot.ajeno{background:var(--bg);border-color:var(--soft)}
 .persp{font-size:12px;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:1px 8px;margin-left:6px}
 .gfuera{margin:20px 0 4px}
+.edic{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#conseguir{min-height:44px}
+.pasos{font-size:14px;padding-left:20px;margin:6px 0}.pasos li{margin:3px 0}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
@@ -208,7 +211,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 <nav class="secs" id="secs" aria-label="Secciones"></nav>
 <div class="bar">
   <p class="note" id="edicion">Preparando tu edición…</p>
-  <p class="note" id="proxima"></p>
+  <div class="edic"><p class="note" id="proxima"></p><button class="btn primary" id="conseguir" hidden>Conseguir la última edición</button></div>
 </div>
 <main id="main"><div class="empty"><h2>Montando tu portada</h2><p class="note" id="prog">Leyendo los RSS de tus medios…</p></div></main>
 </div>
@@ -236,6 +239,16 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
         <label class="chk"><input type="checkbox" data-lang="fr"> Français</label>
         <label class="chk"><input type="checkbox" data-lang="it"> Italiano</label></div>
       <p class="note">Al cambiar el filtro se desmarcan los medios que no llegan o están en un idioma que no quieres. Si luego lo aflojas, se vuelven a marcar los que había desmarcado el filtro; los que quitaste tú siguen quitados.</p></div>
+    <div class="grp" id="claveGrp"><h3>Conseguir ediciones desde este dispositivo</h3>
+      <p class="note">El botón "Conseguir la última edición" le pide a GitHub que prepare la edición pendiente. Para eso necesita tu clave de GitHub, que se guarda solo en este dispositivo.</p>
+      <details><summary>Cómo crear la clave (una vez)</summary><ol class="pasos">
+        <li>Abre <b>github.com/settings/personal-access-tokens/new</b> con tu cuenta.</li>
+        <li>Nombre: "La Portada". Caducidad: la más larga posible.</li>
+        <li><b>Repository access → Only select repositories →</b> la-portada.</li>
+        <li><b>Permissions → Repository permissions → Actions → Read and write</b>. Nada más.</li>
+        <li><b>Generate token</b>, copia la clave (empieza por <code>github_pat_</code>) y pégala aquí.</li></ol></details>
+      <div class="frm"><input type="password" id="claveIn" placeholder="github_pat_…" autocomplete="off" aria-label="Clave de GitHub"><button class="btn primary" type="button" id="claveOk">Guardar</button><button class="btn" type="button" id="claveFuera">Quitar</button></div>
+      <p class="note" id="claveEst"></p></div>
     <div class="grp"><h3>Tu dieta informativa</h3><div id="dietaDlg"></div></div>
     <div id="grupos"></div>
     <form id="nuevo" class="grp">
@@ -306,6 +319,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 
     <h3>Ediciones</h3>
     <p>Como un periódico impreso, La Portada sale dos veces al día: la <b>edición de mañana</b> hacia las 6:00, para el desayuno (lo que pasó ayer y por la noche, y la agenda del día), y la <b>edición de tarde</b> hacia las 17:00, a la salida del trabajo (lo principal de la jornada). Entre una y otra la portada no cambia: no hay que refrescar. Al final de la edición se indica cuándo sale la siguiente.</p>
+    <p>Si a la hora de una edición todavía no ha salido, aparece el botón <b>Conseguir la última edición</b>: le pide a GitHub que la prepare y, en unos 3 minutos, se carga sola. Para eso el dispositivo necesita tu clave de GitHub (se configura una vez en Mis medios y se guarda solo en ese dispositivo).</p>
 
     <h3>Buscador de actualidad</h3>
     <p>Escribe un tema o una pregunta ("¿qué pasa con el alquiler en Palma?"). La app busca las palabras importantes en los titulares y entradillas de las últimas 48 horas (una semana en los temáticos) de <b>tus medios</b> y de <b>los demás medios de la lista</b>, agrupa las noticias por historia y te enseña qué dice cada medio, con su ficha y su enlace.</p>
@@ -378,7 +392,6 @@ const secNom=id=>(SECS.find(s=>s[0]===id)||['',''])[1];
 const urlWeb=m=>'https://'+m.web.replace(/^https?:\/\//,'');
 const minDe=n=>n.t0?Math.max(0,Math.round((Date.now()-n.t0)/60000)):null;
 const hace=n=>{const m=minDe(n);if(m==null)return '';if(m<60)return `hace ${m} min`;if(m<1440)return `hace ${Math.floor(m/60)} h`;return `hace ${Math.floor(m/1440)} d`};
-const Cap=window.Capacitor&&window.Capacitor.Plugins||{};
 
 // ---------- Fondo ----------
 const aplicarFondo=()=>{const r=document.documentElement;if(fondo==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',fondo)};
@@ -463,7 +476,6 @@ async function leerUrl(url,m,forzada){
 }
 async function probar(urls,m,forzada){let ult;for(const u of urls){try{return {l:await leerUrl(u,m,forzada),u}}catch(e){ult=e}}throw ult||new Error('Sin dirección RSS')}
 // En la versión web (iPad, navegador) los RSS los descarga GitHub cada 30 min en feeds/
-const WEB=!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&/^https?:/.test(location.protocol);
 let estadoWeb=null;
 async function leerMedioWeb(m){
   if(!estadoWeb){try{const r=await fetch('feeds/estado.json?'+Date.now());estadoWeb=r.ok?await r.json():{}}catch(e){estadoWeb={}}}
@@ -476,24 +488,10 @@ async function leerMedioWeb(m){
   m._u='';m._via=e.via||'';m._inter=inter;return l;
 }
 let IMGS=null;
-async function cargarImgs(){if(IMGS)return IMGS;try{const r=await conTiempo(fetch((WEB?'feeds/imagenes.json':'https://eljocas.github.io/la-portada/feeds/imagenes.json')+'?'+Math.floor(Date.now()/9e5)),10000);IMGS=r.ok?await r.json():{}}catch(e){IMGS={}}return IMGS}
+async function cargarImgs(){if(IMGS)return IMGS;try{const r=await conTiempo(fetch('feeds/imagenes.json'+'?'+Math.floor(Date.now()/9e5)),10000);IMGS=r.ok?await r.json():{}}catch(e){IMGS={}}return IMGS}
 const ponerImgs=l=>{if(IMGS)l.forEach(n=>{if(!n.img&&IMGS[n.link])n.img=IMGS[n.link]});return l};
 async function leerMedio(m){await cargarImgs();return ponerImgs(await leerMedio2(m))}
-async function leerMedio2(m){
-  if(WEB)return leerMedioWeb(m);
-  const propia=LS.get('lp-rss',{})[m.id];
-  const cand=[...new Set([propia,estado[m.id]&&estado[m.id].u,...(m.rssLista||[m.rss])].filter(Boolean))];
-  let res,via='';
-  try{res=await probar(cand,m)}catch(e){
-    if(m.propio)throw e;
-    res=await probar([gnews(dominio(m),m.id==='reuters',m.grp==='tem'?14:2)],m);via='google';
-  }
-  res.l.forEach(n=>{if(via)n.via=via});
-  let l=res.l,inter=null;
-  if(INTER[m.id]){const [u,ruta]=INTER[m.id];try{const r2=await probar([u,gnews(ruta)],m,'internacional');l=l.concat(r2.l);inter=r2.l.length}catch(e){inter=0}}
-  m._u=via?'':res.u;m._via=via;m._inter=inter;
-  return l;
-}
+async function leerMedio2(m){return leerMedioWeb(m)}
 // edición publicada por el servidor (mañana o tarde)
 async function edicionPublicada(){try{const r=await fetch('feeds/edicion.json?'+Date.now(),{cache:'no-store'});return r.ok?await r.json():{}}catch(e){return {}}}
 let edServ={};
@@ -669,7 +667,8 @@ function pintar(){
   if(!cargando&&edicion){const f=new Date(edicion).toLocaleDateString('es-ES',{timeZone:'Europe/Madrid',weekday:'long',day:'numeric',month:'long'});
     $('#edicion').textContent=`Edición de ${edNombre||(horaMadrid(new Date(edicion))<12?'mañana':'tarde')} · ${f} · ${activos.size} medios`;
     const prev=ultimaPrevista();
-    $('#proxima').textContent=edicion<prev-30*60e3?`La edición de las ${horaMadrid(new Date(prev))}:00 llega con retraso; se cargará sola cuando salga.`:'Próxima edición: '+proxima()}
+    if(typeof pintarBoton==='function')pintarBoton();
+    $('#proxima').textContent=edicion<prev-30*60e3?`Ya es hora de la edición de las ${horaMadrid(new Date(prev))}:00.`:'Próxima edición: '+proxima()}
   $('#dcuenta').textContent=`${activos.size} medios activos`+(quitados.size?` · ${quitados.size} desmarcados por el filtro`:'');
   const m=$('#main');
   if(!activos.size){m.innerHTML=`<div class="empty"><h2>No hay medios elegidos</h2><p class="note">Activa al menos uno para montar tu portada.</p><p><button class="btn primary" id="abrir2">Elegir medios</button></p></div>`;return}
@@ -699,7 +698,7 @@ function guardarActivos(){LS.set('lp-medios',[...activos]);pintar();grupos()}
 // ---------- Diálogos y enlaces ----------
 function abrir(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
 function cerrar(d){try{d.close()}catch(e){d.removeAttribute('open')}}
-function abrirWeb(url){if(Cap.Browser&&Cap.Browser.open)Cap.Browser.open({url}).catch(()=>{location.href=url});else window.open(url,'_blank')}
+function abrirWeb(url){window.open(url,'_blank','noopener')}
 function marcarLeida(n){if(!n)return;leidos.add(n.link);LS.set('lp-leidos',[...leidos].slice(-600));lect[n.src]=(lect[n.src]||0)+1;LS.set('lp-lect',lect)}
 
 // ---------- Buscador de actualidad (sin IA) ----------
@@ -769,8 +768,6 @@ document.addEventListener('click',e=>{
   const sl=e.target.closest('a.sl');if(sl){leidos.add(sl.dataset.link);LS.set('lp-leidos',[...leidos].slice(-600));lect[sl.dataset.src]=(lect[sl.dataset.src]||0)+1;LS.set('lp-lect',lect);return}
   const a=e.target.closest('a[data-leer]');
   if(a){const n=noticias[+a.dataset.leer];marcarLeida(n);
-    // en la app nativa los enlaces externos se abren con el navegador del sistema
-    if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){e.preventDefault();abrirWeb(a.href)}
     setTimeout(pintar,300);return}
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='abrir'||t.id==='abrir2'){grupos();abrir($('#dlg'))}
@@ -814,12 +811,37 @@ document.querySelectorAll('[data-lang]').forEach(c=>{c.checked=idiomas.has(c.dat
 $('#sinval').addEventListener('change',e=>{sinVal=e.target.checked;LS.set('lp-sinval',sinVal);aplicarFiltro()});
 $('#fondo').addEventListener('change',e=>{fondo=e.target.value;LS.set('lp-fondo',fondo);aplicarFondo()});
 
-// botón atrás de Android
-if(Cap.App&&Cap.App.addListener)Cap.App.addListener('backButton',()=>{
-  const d=[...document.querySelectorAll('dialog')].find(x=>x.open);
-  if(d)cerrar(d);else if(sec!=='todo'){sec='todo';pintar()}else Cap.App.exitApp()});
 // arranque: muestra la edición guardada; solo se cambia cuando hay una edición nueva publicada
 try{noticias=agrupar(LS.get('lp-cache',[]));pintar()}catch(e){console.error(e);noticias=[];LS.set('lp-cache',[])}
+// ---------- Conseguir la última edición (bajo demanda) ----------
+var REPO='eljocas/la-portada';
+function clave(){try{return localStorage.getItem('lp-clave')||''}catch(e){return ''}}
+function estadoClave(){$('#claveEst').textContent=clave()?'Este dispositivo puede pedir ediciones.':'Este dispositivo aún no tiene la clave.'}
+function pendiente(){return edicion<ultimaPrevista()-30*60e3}
+var pidiendo=false;
+function pintarBoton(){const b=$('#conseguir');const p=LS.get('lp-pedida',0);const enCurso=Date.now()-p<12*60e3;
+  b.hidden=!pendiente();b.disabled=pidiendo||enCurso;b.textContent=pidiendo||enCurso?'Preparando la edición… (unos 3 minutos)':'Conseguir la última edición'}
+async function conseguir(){
+  if(!clave()){grupos();abrir($('#dlg'));setTimeout(()=>$('#claveGrp').scrollIntoViewscrollIntoView({behavior:'smooth'})&$('#claveGrp').scrollIntoView({behavior:'smooth'}),100);return}
+  pidiendo=true;pintarBoton();
+  try{
+    const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/web.yml/dispatches`,{method:'POST',headers:{'Authorization':'Bearer '+clave(),'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main'})});
+    if(r.status===204){LS.set('lp-pedida',Date.now());$('#proxima').textContent='Pedida. GitHub está preparando la edición; se cargará sola en unos minutos.';esperarEdicion()}
+    else if(r.status===401||r.status===403||r.status===404)$('#proxima').textContent='GitHub no acepta la clave de este dispositivo. Revísala en Mis medios.';
+    else $('#proxima').textContent='GitHub no ha respondido bien ('+r.status+'). Prueba en un rato.';
+  }catch(e){$('#proxima').textContent='Sin conexión con GitHub. Prueba en un rato.'}
+  pidiendo=false;pintarBoton();
+}
+var espera=null;
+function esperarEdicion(){clearInterval(espera);const ini=Date.now();
+  espera=setInterval(async()=>{const e=await edicionPublicada();if(e.at&&e.at!==edicion){clearInterval(espera);LS.set('lp-pedida',0);actualizar()}
+    else if(Date.now()-ini>15*60e3){clearInterval(espera);pintarBoton()}},20000)}
+$('#conseguir').addEventListener('click',conseguir);
+$('#claveOk').addEventListener('click',()=>{const v=$('#claveIn').value.trim();if(!/^(github_pat_|ghp_)/.test(v)){$('#claveEst').textContent='Eso no parece una clave de GitHub (empieza por github_pat_).';return}
+  try{localStorage.setItem('lp-clave',v)}catch(e){};$('#claveIn').value='';estadoClave()});
+$('#claveFuera').addEventListener('click',()=>{try{localStorage.removeItem('lp-clave')}catch(e){};estadoClave()});
+estadoClave();
+if(Date.now()-LS.get('lp-pedida',0)<12*60e3)esperarEdicion();
 async function comprobarEdicion(){const e=await edicionPublicada();if(!noticias.length||(e.at&&e.at!==edicion))actualizar()}
 comprobarEdicion();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)comprobarEdicion()});
