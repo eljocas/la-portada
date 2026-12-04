@@ -210,7 +210,6 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
   <h1>La Portada</h1>
   <p class="tag">Tus medios, en una sola primera página</p>
 </header>
-<form class="buscador" id="buscador" role="search"><input type="search" id="q" placeholder="Busca un tema de actualidad: vivienda en Palma, elecciones…" aria-label="Buscar en la actualidad" enterkeyhint="search"><button class="btn primary">Buscar</button></form>
 <div class="bar">
   <p class="note" id="edicion">Preparando tu edición…</p>
   <div class="edic"><p class="note" id="proxima"></p><button class="btn primary" id="conseguir" hidden>Conseguir la última edición</button></div>
@@ -293,10 +292,6 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
     <h3>Ediciones</h3>
     <p>Como un periódico impreso, La Portada sale dos veces al día: la <b>edición de mañana</b> hacia las 6:00, para el desayuno (lo que pasó ayer y por la noche, y la agenda del día), y la <b>edición de tarde</b> hacia las 17:00, a la salida del trabajo (lo principal de la jornada). Entre una y otra la portada no cambia: no hay que refrescar. Al final de la edición se indica cuándo sale la siguiente.</p>
     <p>Si a la hora de una edición todavía no ha salido, aparece el botón <b>Conseguir la última edición</b>: le pide a GitHub que la prepare y, en unos 3 minutos, se carga sola. Para eso el dispositivo necesita tu clave de GitHub (se configura una vez en Mis medios y se guarda solo en ese dispositivo).</p>
-
-    <h3>Buscador de actualidad</h3>
-    <p>Escribe un tema o una pregunta ("¿qué pasa con el alquiler en Palma?"). La app busca las palabras importantes en los titulares y entradillas de las últimas 48 horas (una semana en los temáticos) de <b>tus medios</b> y de <b>los demás medios de la lista</b>, agrupa las noticias por historia y te enseña qué dice cada medio, con su ficha y su enlace.</p>
-    <p>Si una historia la cuentan medios que no sigues y son de un lado que no aparece entre los tuyos, se marca como <b>Otra perspectiva</b>. No hay IA: la app no redacta respuestas ni resume, solo encuentra y ordena lo publicado. Si nadie de la lista lo cuenta, el botón final busca en Google Noticias, fuera de la lista y sin valoraciones.</p>
 
     <h3>Idioma y traducción</h3>
     <p>Cada medio tiene su idioma (se ve con una etiqueta como EN o CA). En las noticias en otro idioma, el enlace <b>Leer traducida</b> abre la noticia del medio traducida al español con Google Traductor.</p>
@@ -744,12 +739,12 @@ document.addEventListener('click',e=>{
   if(t.id==='abrir'||t.id==='abrir2'){grupos();abrir($('#dlg'))}
   else if(t.id==='abrirAyuda'||t.id==='abrirAyuda2'||t.dataset.ayuda!==undefined){if($('#ficha').open)cerrar($('#ficha'));abrir($('#ayuda'));$('#ayuda').scrollTop=0}
   else if(t.dataset.close!==undefined)cerrar(t.closest('dialog'));
-  else if(t.id==='cerrarBusqueda'){busqueda=null;$('#q').value='';pintar();window.scrollTo(0,0)}
+  else if(t.id==='cerrarBusqueda'){busqueda=null;pintar();window.scrollTo(0,0)}
   else if(t.dataset.ficha!==undefined)abrirFicha(+t.dataset.ficha);
   else if(t.id==='arriba')window.scrollTo({top:0,behavior:'smooth'});
   else if(t.id==='act')actualizar();
   else if(t.dataset.web)abrirWeb(t.dataset.web);
-  else if(t.dataset.sec){sec=t.dataset.sec;busqueda=null;$('#q').value='';pintar();window.scrollTo(0,0)}
+  else if(t.dataset.sec){sec=t.dataset.sec;busqueda=null;pintar();window.scrollTo(0,0)}
   else if(t.dataset.m){const k=t.dataset.m,nuevo=!activos.has(k);quitados.delete(k);LS.set('lp-quitados',[...quitados]);nuevo?activos.add(k):activos.delete(k);guardarActivos();if(nuevo&&!noticias.some(n=>n.src===k))unMedio(k)}
   else if(t.dataset.grp){const g=GRUPOS.find(x=>x.id===t.dataset.grp),on=g.medios.every(x=>activos.has(x[0]));g.medios.forEach(x=>quitados.delete(x[0]));LS.set('lp-quitados',[...quitados]);g.medios.forEach(x=>on?activos.delete(x[0]):activos.add(x[0]));guardarActivos();if(!on)actualizar()}
   else if(t.dataset.rss){const m=M[t.dataset.rss];editarRss(m,t)}
@@ -766,8 +761,6 @@ function editarRss(m,btn){
     if(b.dataset.orig!==undefined)delete rp[m.id];else if(m.propio){LS.set('lp-extra',LS.get('lp-extra',[]).map(x=>x.id===m.id?{...x,rss:inp.value.trim()}:x))}else rp[m.id]=inp.value.trim();
     LS.set('lp-rss',rp);cargarMedios();activos.add(m.id);guardarActivos();unMedio(m.id)});
 }
-$('#buscador').addEventListener('submit',e=>{e.preventDefault();$('#q').blur();buscar($('#q').value)});
-$('#q').addEventListener('search',e=>{if(!e.target.value){busqueda=null;pintar()}});
 $('#fondo').value=fondo;
 $('#fondo').addEventListener('change',e=>{fondo=e.target.value;LS.set('lp-fondo',fondo);aplicarFondo()});
 
