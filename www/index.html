@@ -197,13 +197,16 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 .edic{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 #conseguir{min-height:44px}
 .pasos{font-size:14px;padding-left:20px;margin:6px 0}.pasos li{margin:3px 0}
+.row{grid-template-columns:auto minmax(0,1fr) auto!important}.rf{justify-self:end}
+#claveGrp summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
+.end{grid-template-columns:minmax(0,1fr)!important;text-align:center}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="mast">
-  <div class="mtop"><span id="fecha"></span><span class="mbtn"><button class="btn" id="abrirAyuda">Cómo se valora</button><button class="btn" id="abrir">Mis medios</button></span></div>
+  <div class="mtop"><span id="fecha"></span><button class="btn" id="abrir">Mis medios</button></div>
   <h1>La Portada</h1>
   <p class="tag">Tus medios, en una sola primera página</p>
 </header>
@@ -219,27 +222,11 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 <dialog id="dlg" aria-labelledby="dlgt">
   <div class="dh"><h2 id="dlgt">Mis medios</h2><button class="btn" data-close>Cerrar</button></div>
   <div class="db">
-    <p class="note"><button class="lnk" id="abrirAyuda2">Cómo se valora cada barra y de dónde salen los datos</button></p>
-    <div class="opt"><label for="orden">Orden</label>
-      <select id="orden"><option value="mix">Por importancia</option><option value="hora">Más reciente primero</option></select>
-      <label for="limite">Noticias por portada</label>
-      <select id="limite"><option>15</option><option>25</option><option>40</option></select>
-      <label for="fondo">Fondo</label>
+    <p class="note">Elige qué medios salen en tu portada. <button class="lnk" id="abrirAyuda2">Qué significan las barras</button></p>
+    <div id="grupos"></div>
+    <div class="opt"><label for="fondo">Fondo</label>
       <select id="fondo"><option value="light">Blanco</option><option value="dark">Oscuro</option><option value="auto">Como el sistema</option></select></div>
-    <div class="filtro"><h3>Filtros</h3>
-      <div class="opt"><label for="rigor">Rigor mínimo (MBFC)</label>
-      <select id="rigor"><option value="0">Cualquiera</option><option value="2">Mixto o más</option><option value="3">Mayormente fiable o más</option><option value="4">Alto o más</option><option value="5">Muy alto</option></select></div>
-      <div class="opt"><label for="confmin">Si no tiene rigor MBFC, confianza del público mínima</label>
-      <select id="confmin"><option value="0">Cualquiera</option><option value="40">40 % o más</option><option value="45">45 % o más</option><option value="50">50 % o más</option></select></div>
-      <label class="chk"><input type="checkbox" id="sinval"> Incluir medios sin ninguna valoración</label>
-      <div class="opt idiomas"><span>Idiomas</span>
-        <label class="chk"><input type="checkbox" data-lang="es"> Español</label>
-        <label class="chk"><input type="checkbox" data-lang="ca"> Català</label>
-        <label class="chk"><input type="checkbox" data-lang="en"> English</label>
-        <label class="chk"><input type="checkbox" data-lang="fr"> Français</label>
-        <label class="chk"><input type="checkbox" data-lang="it"> Italiano</label></div>
-      <p class="note">Al cambiar el filtro se desmarcan los medios que no llegan o están en un idioma que no quieres. Si luego lo aflojas, se vuelven a marcar los que había desmarcado el filtro; los que quitaste tú siguen quitados.</p></div>
-    <div class="grp" id="claveGrp"><h3>Conseguir ediciones desde este dispositivo</h3>
+    <details class="grp" id="claveGrp"><summary><b>Conseguir ediciones desde este dispositivo</b></summary>
       <p class="note">El botón "Conseguir la última edición" le pide a GitHub que prepare la edición pendiente. Para eso necesita tu clave de GitHub, que se guarda solo en este dispositivo.</p>
       <details><summary>Cómo crear la clave (una vez)</summary><ol class="pasos">
         <li>Abre <b>github.com/settings/personal-access-tokens/new</b> con tu cuenta.</li>
@@ -248,14 +235,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
         <li><b>Permissions → Repository permissions → Actions → Read and write</b>. Nada más.</li>
         <li><b>Generate token</b>, copia la clave (empieza por <code>github_pat_</code>) y pégala aquí.</li></ol></details>
       <div class="frm"><input type="password" id="claveIn" placeholder="github_pat_…" autocomplete="off" aria-label="Clave de GitHub"><button class="btn primary" type="button" id="claveOk">Guardar</button><button class="btn" type="button" id="claveFuera">Quitar</button></div>
-      <p class="note" id="claveEst"></p></div>
-    <div class="grp"><h3>Tu dieta informativa</h3><div id="dietaDlg"></div></div>
-    <div id="grupos"></div>
-    <form id="nuevo" class="grp">
-      <h3>Añadir un medio</h3>
-      <p class="note">Pega la dirección de su RSS (suele estar en el pie de la web o en /rss o /feed).</p>
-      <div class="frm"><input id="nn" placeholder="Nombre" required aria-label="Nombre del medio"><input id="nu" type="url" placeholder="https://…/rss" required aria-label="Dirección RSS"><button class="btn primary">Añadir</button></div>
-    </form>
+      <p class="note" id="claveEst"></p></details>
   </div>
   <div class="df"><span id="dcuenta" class="note"></span><button class="btn primary" data-close>Ver portada</button></div>
 </dialog>
@@ -305,12 +285,6 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
     <p>Las columnas, editoriales y análisis llevan la etiqueta negra <b>Opinión</b> y el titular en cursiva, para no confundirlos con información. Se detectan por la dirección de la noticia, sus categorías o el inicio del titular.</p>
     <p>Si la firma o la entradilla indican que la noticia sale de una agencia (EFE, Europa Press, Reuters, AFP…), aparece "Con EFE" o similar. En el contraste, todas las copias de una misma nota de agencia cuentan como <b>una sola fuente</b>: "En 6 medios · 3 fuentes" quiere decir que varios medios repiten la misma nota.</p>
 
-    <h3>Solo en…</h3>
-    <p>Debajo de la portada principal se reservan hasta cuatro piezas que, en las últimas 24 horas, solo publica un medio de los que sigues: posible información propia o exclusivas, que el orden por importancia tendería a hundir. Solo entran piezas con señales de información propia ("exclusiva", "ha podido saber", "ha tenido acceso", documentos, investigación…) y nunca servicios como el tiempo o los directos, titulares gancho ni ramas de una historia que ya cuentan varios medios. Si ese día no hay ninguna, el bloque no aparece. Los servicios automáticos y los titulares gancho también pesan menos en el orden de la portada.</p>
-
-    <h3>Tu dieta informativa</h3>
-    <p>Al final de la portada y en Mis medios verás cómo se reparten tus medios activos según su sesgo en MBFC. Es un espejo, no una recomendación: sirve para notar si sin querer solo lees un lado.</p>
-
     <h3>Qué abre la portada</h3>
     <p>Con el orden <b>Por importancia</b>, cada historia suma un punto por cada fuente independiente que la publica (las copias de una misma nota de agencia cuentan como una), y pierde peso a medida que pasan las horas. Deportes y opinión cuentan menos. Las diez primeras van por importancia; el resto se intercala por medios para que ninguno acapare la página.</p>
 
@@ -326,16 +300,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
     <p>Si una historia la cuentan medios que no sigues y son de un lado que no aparece entre los tuyos, se marca como <b>Otra perspectiva</b>. No hay IA: la app no redacta respuestas ni resume, solo encuentra y ordena lo publicado. Si nadie de la lista lo cuenta, el botón final busca en Google Noticias, fuera de la lista y sin valoraciones.</p>
 
     <h3>Idioma y traducción</h3>
-    <p>Cada medio tiene su idioma (se ve con una etiqueta como EN o CA). En Mis medios puedes desmarcar los idiomas que no quieras y la app quita esos medios de tu lista. En las noticias en otro idioma, el botón <b>Leer traducida</b> abre la noticia del medio traducida al español con Google Traductor.</p>
-
-    <h3>Filtro de fiabilidad</h3>
-    <p>En Mis medios eliges un nivel mínimo y la app marca o desmarca los medios de tu lista:</p>
-    <ul>
-      <li>Si el medio tiene valoración de MBFC, se usa su <b>rigor factual</b>.</li>
-      <li>Si no la tiene pero sale en el Digital News Report, se usa la <b>confianza del público</b>, con su propio mínimo.</li>
-      <li>Si no tiene ninguna de las dos, depende de la casilla <b>Incluir medios sin ninguna valoración</b>.</li>
-    </ul>
-    <p>Los medios que no llegan se desmarcan. Si aflojas el filtro, se vuelven a marcar los que había desmarcado él; los que quitaste a mano no se tocan.</p>
+    <p>Cada medio tiene su idioma (se ve con una etiqueta como EN o CA). En las noticias en otro idioma, el enlace <b>Leer traducida</b> abre la noticia del medio traducida al español con Google Traductor.</p>
 
     <h3>Fuentes</h3>
     <div class="acts"><button class="btn" data-web="https://mediabiasfactcheck.com/methodology/">Método de MBFC</button><button class="btn" data-web="https://www.unav.edu/web/digital-news-report">Digital News Report España</button></div>
@@ -377,11 +342,12 @@ if(!LS.get('lp-v2',false)){['bbc','guardian','nyt','lemonde','corriere','reuters
 if(!LS.get('lp-v3',false)){activos.add('eldiariobal');LS.set('lp-medios',[...activos]);LS.set('lp-v3',true)}
 let leidos=new Set(LS.get('lp-leidos',[]));
 let lect=LS.get('lp-lect',{});
-let idiomas=new Set(LS.get('lp-idiomas',['es','ca','en','fr','it']));
+let idiomas=new Set(['es','ca','en','fr','it']);
 const idioma=m=>LANG[m.id]||'es';
 const NOMBRE_IDIOMA={es:'español',ca:'catalán',en:'inglés',fr:'francés',it:'italiano'};
-let rigor=+LS.get('lp-rigor',0),confMin=+LS.get('lp-confmin',0),sinVal=LS.get('lp-sinval',true),quitados=new Set(LS.get('lp-quitados',[]));
-let orden=LS.get('lp-orden','mix'),limite=LS.get('lp-limite',25),fondo=LS.get('lp-fondo','light');
+let rigor=0,confMin=0,sinVal=true,quitados=new Set();
+{const q=LS.get('lp-quitados',[]);if(q.length){q.forEach(k=>activos.add(k));LS.set('lp-medios',[...activos]);LS.set('lp-quitados',[])}}
+let orden='mix',limite=25,fondo=LS.get('lp-fondo','light');
 let estado=LS.get('lp-estado',{}); // id -> {ok, n, err}
 let noticias=[],edicion=LS.get('lp-edicion',0),edNombre=LS.get('lp-ednombre','');
 let sec='todo',q='',actual=null,cargando=false;
@@ -677,21 +643,20 @@ function pintar(){
   const l=lista();
   if(!l.length){m.innerHTML=`<div class="empty"><h2>Nada por aquí</h2><p class="note">Ninguno de tus medios tiene noticias en esta sección.</p></div>`;return}
   const [a,...r]=l,side=r.slice(0,3),grid=r.slice(3,9),mas=r.slice(9);
-  const excl=sec==='todo'?exclusivas(l.slice(0,9)):[];
+  const excl=[];
   m.innerHTML=`<section class="front"><div class="lead">${art(a,'h2',true,true)}</div><div class="side">${side.map((n,i)=>art(n,'h3',true,i===0)).join('')}</div></section>
   ${grid.length?`<section class="grid">${grid.map(n=>art(n,'h3',true,true)).join('')}</section>`:''}
   ${excl.length?`<section class="excl"><h4>Solo en…</h4><p class="note">Información propia o exclusivas que, de momento, solo publica un medio de los que sigues.</p><div class="exg">${excl.map(n=>`<article data-id="${n.id}" class="${leidos.has(n.link)?'read':''}"><div class="meta"><span class="src">Solo en ${esc(M[n.src].n)}</span><time>${hace(n)}</time></div><h3>${enlace(n)}</h3></article>`).join('')}</div></section>`:''}
   ${mas.length?`<section class="more"><h4>Más noticias</h4><ol>${mas.map(n=>`<li>${art(n,'h3',false,false)}</li>`).join('')}</ol></section>`:''}
   <section class="end"><div><h4>Fin de la edición</h4><p>${l.length} noticias de ${new Set(l.map(n=>n.src)).size} medios. La próxima edición sale ${proxima()}.</p><button class="btn" id="arriba">Volver arriba</button></div>
-  <div><h4>Tu dieta informativa</h4>${dieta()}<h4 class="h4b">Tus medios más leídos</h4>${masLeidos()}</div></section>`;
+  </section>`;
 }
 function estadoMedio(m){if(quitados.has(m.id))return `<span class="st">Desmarcado por ${idiomas.has(idioma(m))?'el filtro de fiabilidad':'el filtro de idioma'}</span>`;const e=estado[m.id];if(!e)return '';return e.ok?`<span class="st ok">${e.n} noticias${e.inter?` (${e.inter} de Internacional)`:''}${e.via==='google'?' · vía Google Noticias':''}</span>`:`<span class="st err">No carga: ${esc(e.err)}</span>`}
 function grupos(){
-  if($('#dietaDlg'))$('#dietaDlg').innerHTML=dieta();
   $('#grupos').innerHTML=GRUPOS.map(g=>{const on=g.medios.every(x=>activos.has(x[0]));
     return `<div class="grp"><header><h3>${esc(g.nombre)}</h3><button data-grp="${g.id}">${on?'Quitar todos':'Activar todos'}</button></header>${g.medios.map(x=>{const m=M[x[0]];
       return `<div class="row"><button class="sw" data-m="${m.id}" aria-pressed="${activos.has(m.id)}" aria-label="Mostrar ${esc(m.n)}"></button>
-      <div class="nm"><b>${esc(m.n)}${idioma(m)!=='es'?` <span class="lg">${idioma(m).toUpperCase()}</span>`:''}</b><small>${esc(m.b?m.web:(m.nota||m.web))}</small>${estadoMedio(m)}<button class="lnk" data-rss="${m.id}">Editar RSS</button></div>${valoracion(m)}</div>`}).join('')}</div>`}).join('');
+      <div class="nm"><b>${esc(m.n)}${idioma(m)!=='es'?` <span class="lg">${idioma(m).toUpperCase()}</span>`:''}</b>${estado[m.id]&&!estado[m.id].ok&&activos.has(m.id)?'<span class="st err">Hoy no carga</span>':''}</div><span class="rf">${ficha(m)}</span></div>`}).join('')}</div>`}).join('');
 }
 function guardarActivos(){LS.set('lp-medios',[...activos]);pintar();grupos()}
 
@@ -795,20 +760,9 @@ function editarRss(m,btn){
     if(b.dataset.orig!==undefined)delete rp[m.id];else if(m.propio){LS.set('lp-extra',LS.get('lp-extra',[]).map(x=>x.id===m.id?{...x,rss:inp.value.trim()}:x))}else rp[m.id]=inp.value.trim();
     LS.set('lp-rss',rp);cargarMedios();activos.add(m.id);guardarActivos();unMedio(m.id)});
 }
-$('#nuevo').addEventListener('submit',e=>{e.preventDefault();const n=$('#nn').value.trim(),u=$('#nu').value.trim();if(!n||!u)return;
-  let web='';try{web=new URL(u).hostname.replace(/^www\./,'')}catch(x){return}
-  const id='x'+Date.now().toString(36);LS.set('lp-extra',[...LS.get('lp-extra',[]),{id,n,web,rss:u}]);
-  cargarMedios();activos.add(id);$('#nn').value='';$('#nu').value='';guardarActivos();unMedio(id)});
 $('#buscador').addEventListener('submit',e=>{e.preventDefault();$('#q').blur();buscar($('#q').value)});
 $('#q').addEventListener('search',e=>{if(!e.target.value){busqueda=null;pintar()}});
-$('#orden').value=orden;$('#limite').value=String(limite);$('#fondo').value=fondo;
-$('#orden').addEventListener('change',e=>{orden=e.target.value;LS.set('lp-orden',orden);pintar()});
-$('#limite').addEventListener('change',e=>{limite=+e.target.value;LS.set('lp-limite',limite);pintar()});
-$('#rigor').value=String(rigor);$('#confmin').value=String(confMin);$('#sinval').checked=sinVal;
-$('#rigor').addEventListener('change',e=>{rigor=+e.target.value;LS.set('lp-rigor',rigor);aplicarFiltro()});
-$('#confmin').addEventListener('change',e=>{confMin=+e.target.value;LS.set('lp-confmin',confMin);aplicarFiltro()});
-document.querySelectorAll('[data-lang]').forEach(c=>{c.checked=idiomas.has(c.dataset.lang);c.addEventListener('change',()=>{c.checked?idiomas.add(c.dataset.lang):idiomas.delete(c.dataset.lang);LS.set('lp-idiomas',[...idiomas]);aplicarFiltro()})});
-$('#sinval').addEventListener('change',e=>{sinVal=e.target.checked;LS.set('lp-sinval',sinVal);aplicarFiltro()});
+$('#fondo').value=fondo;
 $('#fondo').addEventListener('change',e=>{fondo=e.target.value;LS.set('lp-fondo',fondo);aplicarFondo()});
 
 // arranque: muestra la edición guardada; solo se cambia cuando hay una edición nueva publicada

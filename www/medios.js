@@ -41,7 +41,7 @@ var GRUPOS=[
   ['pdi','Periódico de Ibiza','periodicodeibiza.es','https://www.periodicodeibiza.es/rss/'],
   ['ddi','Diario de Ibiza','diariodeibiza.es','https://www.diariodeibiza.es/rss/'],
   ['mdb','Majorca Daily Bulletin','majorcadailybulletin.com','https://www.majorcadailybulletin.com/rss/']]},
- {id:'int',nombre:'Internacionales (BBC News, Guardian, NYT y Reuters en inglés)',medios:[
+ {id:'int',nombre:'Internacionales',medios:[
   ['bbcmundo','BBC Mundo','bbc.com/mundo','https://feeds.bbci.co.uk/mundo/rss.xml','C',1.5,'MF','Valoración de la BBC en conjunto'],
   ['france24','France 24 en español','france24.com/es','https://www.france24.com/es/rss','C',-1.75,'H','Valoración de France 24 en conjunto'],
   ['dw','DW en español','dw.com/es',['https://rss.dw.com/rdf/rss-sp-all','https://rss.dw.com/xml/rss-sp-all'],'LC',null,'H','Valoración de DW en conjunto'],
