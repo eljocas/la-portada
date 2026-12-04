@@ -211,7 +211,6 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
   <p class="tag">Tus medios, en una sola primera página</p>
 </header>
 <form class="buscador" id="buscador" role="search"><input type="search" id="q" placeholder="Busca un tema de actualidad: vivienda en Palma, elecciones…" aria-label="Buscar en la actualidad" enterkeyhint="search"><button class="btn primary">Buscar</button></form>
-<nav class="secs" id="secs" aria-label="Secciones"></nav>
 <div class="bar">
   <p class="note" id="edicion">Preparando tu edición…</p>
   <div class="edic"><p class="note" id="proxima"></p><button class="btn primary" id="conseguir" hidden>Conseguir la última edición</button></div>
@@ -289,7 +288,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
     <p>Con el orden <b>Por importancia</b>, cada historia suma un punto por cada fuente independiente que la publica (las copias de una misma nota de agencia cuentan como una), y pierde peso a medida que pasan las horas. Deportes y opinión cuentan menos. Las diez primeras van por importancia; el resto se intercala por medios para que ninguno acapare la página.</p>
 
     <h3>Secciones</h3>
-    <p>Se deducen de la dirección de cada noticia (por ejemplo, <i>/deportes/</i> o <i>/economia/</i>) y de las categorías del RSS. Los medios de Baleares van a Baleares, salvo deportes y opinión. Las noticias que llegan "vía Google Noticias" no traen esa información y suelen acabar en España.</p>
+    <p>La Portada es una sola página, como la primera de un periódico. Cada noticia indica su sección (España, Internacional, Baleares, Economía, Sociedad, Cultura, Deportes…), deducida de su dirección y de las categorías del RSS. Para que haya un poco de todo, entre las doce primeras piezas no puede haber más de cuatro de la misma sección.</p>
 
     <h3>Ediciones</h3>
     <p>Como un periódico impreso, La Portada sale dos veces al día: la <b>edición de mañana</b> hacia las 6:00, para el desayuno (lo que pasó ayer y por la noche, y la agenda del día), y la <b>edición de tarde</b> hacia las 17:00, a la salida del trabajo (lo principal de la jornada). Entre una y otra la portada no cambia: no hay que refrescar. Al final de la edición se indica cuándo sale la siguiente.</p>
@@ -322,7 +321,8 @@ const BIAS={L:['Izquierda',-7.5],LC:['Centroizquierda',-3.5],C:['Mínimo sesgo',
 const FACT={VH:['Muy alto',5],H:['Alto',4],MF:['Mayormente fiable',3],M:['Mixto',2],L:['Bajo',1]};
 const SECS=[['todo','Portada'],['espana','España'],['internacional','Internacional'],['baleares','Baleares'],['economia','Economía'],['sociedad','Sociedad'],['opinion','Opinión'],['cultura','Cultura'],['deportes','Deportes'],['ciencia','Ciencia y Tecnología']];
 const TEMA={'tecnología':'ciencia','ciencia':'ciencia','cultura':'cultura','música':'cultura','arquitectura':'cultura'};
-const INICIALES=['elpais','elmundo','eldiario','abc','vanguardia','elespanol','20min','confi','rtve','eldiariobal','dm','uh','ara','ib3','md','dbal','bbcmundo','france24','dw','xataka','genbeta','cultural','mondo','archdaily'];
+// por defecto: medios en español con rigor Alto o Muy alto (MBFC) o, si no tienen, más del 50 % de confianza del público
+const porDefecto=m=>(LANG[m.id]||'es')==='es'&&(m.f?FACT[m.f][1]>=4:(CONF[m.id]||0)>50);
 
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const M={};
@@ -337,8 +337,9 @@ function cargarMedios(){
   extra.forEach(e=>M[e.id]={id:e.id,n:e.n,web:e.web,rss:e.rss,rssLista:[e.rss],grp:'mios',propio:true});
 }
 cargarMedios();
-let activos=new Set(LS.get('lp-medios',INICIALES).filter(k=>M[k]));
+let activos=new Set((LS.get('lp-medios',null)||Object.values(M).filter(porDefecto).map(m=>m.id)).filter(k=>M[k]));
 if(!LS.get('lp-v2',false)){['bbc','guardian','nyt','lemonde','corriere','reuters'].forEach(k=>activos.delete(k));['bbcmundo','france24','dw'].forEach(k=>activos.add(k));LS.set('lp-medios',[...activos]);LS.set('lp-v2',true)}
+if(!LS.get('lp-v4',false)){activos=new Set(Object.values(M).filter(porDefecto).map(m=>m.id));LS.set('lp-medios',[...activos]);LS.set('lp-v2',true);LS.set('lp-v3',true);LS.set('lp-v4',true)}
 if(!LS.get('lp-v3',false)){activos.add('eldiariobal');LS.set('lp-medios',[...activos]);LS.set('lp-v3',true)}
 let leidos=new Set(LS.get('lp-leidos',[]));
 let lect=LS.get('lp-lect',{});
@@ -555,13 +556,15 @@ function contraste(vs){const meds=[...new Set(vs.map(v=>v.src))].map(k=>M[k]);co
 function relevancia(n){const c=fuentes(versiones(n)).size;const h=(Date.now()-(n.t0||Date.now()))/3600e3;
   let r=c/(1+h/6);if(n.sec==='deportes')r*=0.4;if(n.sec==='opinion')r*=0.3;if(n.serv)r*=0.15;if(n.gancho)r*=0.5;return r}
 function lista(){
-  let l=noticias.filter(n=>visible(n.src)&&(sec==='todo'||n.sec===sec));
+  let l=noticias.filter(n=>visible(n.src));
   l.sort((a,b)=>(b.t0||0)-(a.t0||0));
   // una pieza por historia: la versión más reciente, mejor si tiene foto
   const por={};l.forEach(n=>{const x=por[n.h];if(!x||(!x.img&&n.img&&(x.t0||0)-(n.t0||0)<3*3600e3))por[n.h]=n});
   l=l.filter(n=>por[n.h]===n);
   if(orden==='hora')return l.slice(0,+limite);
   l.forEach(n=>n._r=relevancia(n));l.sort((a,b)=>b._r-a._r);
+  // un poco de todo: en las 12 primeras piezas, como mucho 4 de la misma sección
+  {const cab=[],resto=[],cuenta={};for(const n of l){const k=n.sec;if(cab.length<12&&(cuenta[k]||0)<4){cab.push(n);cuenta[k]=(cuenta[k]||0)+1}else resto.push(n)}l=cab.concat(resto)}
   // de la 11ª en adelante se intercalan medios para que ninguno acapare
   const cab=l.slice(0,10),resto=l.slice(10);const cola={};resto.forEach(n=>(cola[n.src]=cola[n.src]||[]).push(n));
   const f=Object.keys(cola);const out=[];while(out.length<resto.length)f.forEach(k=>{if(cola[k].length)out.push(cola[k].shift())});
@@ -629,7 +632,6 @@ function ultimaPrevista(){const now=new Date();const off=(()=>{const p=Object.fr
 function proxima(){const h=horaMadrid(new Date());return h<6?'hoy a las 6:00':h<17?'hoy a las 17:00':'mañana a las 6:00'}
 function pintar(){
   $('#fecha').textContent=new Date(edicion||Date.now()).toLocaleDateString('es-ES',{timeZone:'Europe/Madrid',weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
-  $('#secs').innerHTML=SECS.map(s=>`<button data-sec="${s[0]}" aria-pressed="${s[0]===sec}">${s[1]}</button>`).join('');
   if(!cargando&&edicion){const f=new Date(edicion).toLocaleDateString('es-ES',{timeZone:'Europe/Madrid',weekday:'long',day:'numeric',month:'long'});
     $('#edicion').textContent=`Edición de ${edNombre||(horaMadrid(new Date(edicion))<12?'mañana':'tarde')} · ${f} · ${activos.size} medios`;
     const prev=ultimaPrevista();
