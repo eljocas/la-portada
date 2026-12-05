@@ -225,7 +225,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
     <div class="opt"><label for="fondo">Fondo</label>
       <select id="fondo"><option value="light">Blanco</option><option value="dark">Oscuro</option><option value="auto">Como el sistema</option></select></div>
     <details class="grp" id="claveGrp"><summary><b>Conseguir ediciones desde este dispositivo</b></summary>
-      <p class="note">El botón "Conseguir la última edición" le pide a GitHub que prepare la edición pendiente. Para eso necesita tu clave de GitHub, que se guarda solo en este dispositivo.</p>
+      <p class="note">Sin clave, el botón "Conseguir la última edición" abre GitHub y allí pulsas «Run workflow». Con una clave guardada en este dispositivo, lo hace solo con un toque.</p>
       <details><summary>Cómo crear la clave (una vez)</summary><ol class="pasos">
         <li>Abre <b>github.com/settings/personal-access-tokens/new</b> con tu cuenta.</li>
         <li>Nombre: "La Portada". Caducidad: la más larga posible.</li>
@@ -291,7 +291,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;z-index:50}
 
     <h3>Ediciones</h3>
     <p>Como un periódico impreso, La Portada sale dos veces al día: la <b>edición de mañana</b> hacia las 6:00, para el desayuno (lo que pasó ayer y por la noche, y la agenda del día), y la <b>edición de tarde</b> hacia las 17:00, a la salida del trabajo (lo principal de la jornada). Entre una y otra la portada no cambia: no hay que refrescar. Al final de la edición se indica cuándo sale la siguiente.</p>
-    <p>Si a la hora de una edición todavía no ha salido, aparece el botón <b>Conseguir la última edición</b>: le pide a GitHub que la prepare y, en unos 3 minutos, se carga sola. Para eso el dispositivo necesita tu clave de GitHub (se configura una vez en Mis medios y se guarda solo en ese dispositivo).</p>
+    <p>Si a la hora de una edición todavía no ha salido, aparece el botón <b>Conseguir la última edición</b>: le pide a GitHub que la prepare y, en unos 3 minutos, se carga sola. Si el dispositivo no tiene tu clave de GitHub, el botón abre GitHub y basta con pulsar «Run workflow»; con la clave (Mis medios) se hace de un toque.</p>
 
     <h3>Idioma y traducción</h3>
     <p>Cada medio tiene su idioma (se ve con una etiqueta como EN o CA). En las noticias en otro idioma, el enlace <b>Leer traducida</b> abre la noticia del medio traducida al español con Google Traductor.</p>
@@ -635,6 +635,7 @@ function pintar(){
     $('#edicion').textContent=`Edición de ${edNombre||(horaMadrid(new Date(edicion))<12?'mañana':'tarde')} · ${f} · ${activos.size} medios`;
     const prev=ultimaPrevista();
     if(typeof pintarBoton==='function')pintarBoton();
+    if(Date.now()-LS.get('lp-pedida',0)<12*60e3&&edicion<prev-30*60e3){}else
     $('#proxima').textContent=edicion<prev-30*60e3?`Ya es hora de la edición de las ${horaMadrid(new Date(prev))}:00.`:'Próxima edición: '+proxima()}
   $('#dcuenta').textContent=`${activos.size} medios activos`+(quitados.size?` · ${quitados.size} desmarcados por el filtro`:'');
   const m=$('#main');
@@ -775,7 +776,10 @@ var pidiendo=false;
 function pintarBoton(){const b=$('#conseguir');const p=LS.get('lp-pedida',0);const enCurso=Date.now()-p<12*60e3;
   b.hidden=!pendiente();b.disabled=pidiendo||enCurso;b.textContent=pidiendo||enCurso?'Preparando la edición… (unos 3 minutos)':'Conseguir la última edición'}
 async function conseguir(){
-  if(!clave()){grupos();abrir($('#dlg'));setTimeout(()=>$('#claveGrp').scrollIntoViewscrollIntoView({behavior:'smooth'})&$('#claveGrp').scrollIntoView({behavior:'smooth'}),100);return}
+  // sin clave en este dispositivo: se abre GitHub y basta con pulsar «Run workflow»
+  if(!clave()){LS.set('lp-pedida',Date.now());
+    $('#proxima').textContent='Se ha abierto GitHub: pulsa «Run workflow» y después el botón verde «Run workflow». Vuelve aquí: la edición se cargará sola en unos minutos.';
+    window.open(`https://github.com/${REPO}/actions/workflows/web.yml`,'_blank','noopener');esperarEdicion();pintarBoton();return}
   pidiendo=true;pintarBoton();
   try{
     const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/web.yml/dispatches`,{method:'POST',headers:{'Authorization':'Bearer '+clave(),'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main'})});
